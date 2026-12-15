@@ -7,8 +7,9 @@ its source code, instructions, build tools, and tests.
 | --- | --- |
 | Java / Spring Boot | [java/](java/README.md) |
 | PHP 8.6 | [php/](php/README.md) |
+| Python 3.12+ | [python/](python/README.md) |
 
-Future implementations will follow the same structure, for example `python/`.
+Future implementations will follow the same structure, with one directory per language.
 Specifications and test vectors are shared from the repository
 root: [SPECIFICATION.md](../SPECIFICATION.md),
 [TEST_VECTORS.json](../TEST_VECTORS.json), and

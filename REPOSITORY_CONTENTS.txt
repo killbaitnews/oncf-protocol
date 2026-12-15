@@ -19,6 +19,7 @@ License URL: https://creativecommons.org/licenses/by/4.0/
 - implementations/ (one subdirectory per language)
 - implementations/java/ (Java 21 / Spring Boot implementation)
 - implementations/php/ (PHP 8.6 implementation)
+- implementations/python/ (Python 3.12+ implementation)
 - versions/0.2.0/ (unchanged historical documents and SHA256SUMS.json)
 
 Run node scripts/verify-docs.mjs for document and cryptographic fixture checks.

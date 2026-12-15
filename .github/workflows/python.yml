@@ -1,0 +1,33 @@
+name: Python protocol checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.12', '3.13']
+    defaults:
+      run:
+        working-directory: implementations/python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: |
+            implementations/python/pyproject.toml
+            implementations/python/requirements*.txt
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.6'
+          extensions: curl, intl, mbstring, pdo_sqlite, sodium
+          coverage: none
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pip install -e . --no-deps
+      - run: python -m pip check
+      - run: python -m ruff check .
+      - run: python -m ruff format --check .
+      - run: ONCF_TEST_PHP="$(command -v php)" python -m unittest discover -s tests -t . -v

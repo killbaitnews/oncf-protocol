@@ -1,0 +1,14 @@
+# Patterns are relative to the repository build context.
+**
+!implementations/
+!implementations/python/
+!implementations/python/pyproject.toml
+!implementations/python/README.md
+!implementations/python/requirements.txt
+!implementations/python/src/
+!implementations/python/src/**
+!implementations/python/tests/
+!implementations/python/tests/**
+!TEST_VECTORS.json
+!FEDERATION_SCENARIOS.json
+**/__pycache__/

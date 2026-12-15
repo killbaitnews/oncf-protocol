@@ -1,0 +1,26 @@
+services:
+  api:
+    image: oncf-python:local
+    build:
+      context: ../..
+      dockerfile: implementations/python/Dockerfile
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment: &oncf-environment
+      ONCF_DOMAIN: ${ONCF_DOMAIN:?Set ONCF_DOMAIN}
+      ONCF_ADMIN_TOKEN: ${ONCF_ADMIN_TOKEN:?Set ONCF_ADMIN_TOKEN}
+      ONCF_DATABASE: /var/lib/oncf/oncf.sqlite
+    volumes:
+      - oncf-data:/var/lib/oncf
+    restart: unless-stopped
+  worker:
+    image: oncf-python:local
+    command: ["worker"]
+    environment: *oncf-environment
+    volumes:
+      - oncf-data:/var/lib/oncf
+    depends_on:
+      - api
+    restart: unless-stopped
+volumes:
+  oncf-data:

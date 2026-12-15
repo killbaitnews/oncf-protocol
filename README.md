@@ -113,6 +113,8 @@ This repository includes implementations of 1.0.0-draft.3:
   (`.\mvnw.cmd verify` on Windows) from `implementations/java`.
 - [PHP 8.6](implementations/php/README.md): run `php tests/run.php` from
   `implementations/php`.
+- [Python 3.12+](implementations/python/README.md): install with `python -m pip install -e .`
+  and run `python -m unittest discover -s tests -t .` from `implementations/python`.
 
 Each implementation documents its configuration, bilateral setup, local integration
 API, deployment, and tests.
