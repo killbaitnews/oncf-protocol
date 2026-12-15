@@ -1,14 +1,14 @@
-# Implementaciones de ONCF
+# ONCF Implementations
 
-Cada implementación se mantiene en un subdirectorio con el nombre del lenguaje,
-sus fuentes, instrucciones, herramientas de compilación y pruebas.
+Each implementation lives in a subdirectory named after its language, containing
+its source code, instructions, build tools, and tests.
 
-| Lenguaje | Implementación |
+| Language | Implementation |
 | --- | --- |
 | Java / Spring Boot | [java/](java/README.md) |
 
-Las futuras implementaciones seguirán la misma estructura, por ejemplo `php/`
-o `python/`. Las especificaciones y los vectores de prueba se comparten desde
-la raíz del repositorio: [SPECIFICATION.md](../SPECIFICATION.md),
-[TEST_VECTORS.json](../TEST_VECTORS.json) y
+Future implementations will follow the same structure, for example `php/`
+or `python/`. Specifications and test vectors are shared from the repository
+root: [SPECIFICATION.md](../SPECIFICATION.md),
+[TEST_VECTORS.json](../TEST_VECTORS.json), and
 [FEDERATION_SCENARIOS.json](../FEDERATION_SCENARIOS.json).
