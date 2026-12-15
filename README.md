@@ -108,9 +108,11 @@ certification.
 ## Java / Spring Boot implementation
 
 This repository includes a runnable Java 21 / Spring Boot implementation of
-1.0.0-draft.3. See [JAVA_IMPLEMENTATION.md](JAVA_IMPLEMENTATION.md) for build,
+1.0.0-draft.3. See [implementations/java/README.md](implementations/java/README.md) for build,
 configuration, bilateral setup, the local integration API, deployment, and tests.
-Build with `./mvnw verify` (`.\mvnw.cmd verify` on Windows).
+From `implementations/java`, build with `./mvnw verify` (`.\mvnw.cmd verify` on Windows).
+Language implementations live under [implementations/](implementations/README.md),
+each in its own subdirectory.
 
 ## Protocol documents
 

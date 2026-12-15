@@ -443,7 +443,10 @@ class ProtocolTest {
   }
 
   static Stream<Arguments> fingerprints() throws Exception {
-    JsonNode v = Json.MAPPER.readTree(Files.readString(Path.of("TEST_VECTORS.json")));
+    JsonNode v =
+        Json.MAPPER.readTree(
+            Files.readString(
+                Path.of(System.getProperty("oncf.spec-root", "../.."), "TEST_VECTORS.json")));
     return StreamSupport.stream(v.path("fingerprints").spliterator(), false)
         .map(n -> Arguments.of(n));
   }
@@ -459,7 +462,10 @@ class ProtocolTest {
   }
 
   static Stream<Arguments> signedVectors() throws Exception {
-    JsonNode v = Json.MAPPER.readTree(Files.readString(Path.of("TEST_VECTORS.json")));
+    JsonNode v =
+        Json.MAPPER.readTree(
+            Files.readString(
+                Path.of(System.getProperty("oncf.spec-root", "../.."), "TEST_VECTORS.json")));
     List<Arguments> entries = new ArrayList<>();
     entries.add(Arguments.of(v, v.path("request"), v.path("response")));
     for (JsonNode pair : v.path("federation_exchanges"))
@@ -694,7 +700,11 @@ class ProtocolTest {
   }
 
   static Stream<Arguments> scenarios() throws Exception {
-    JsonNode v = Json.MAPPER.readTree(Files.readString(Path.of("FEDERATION_SCENARIOS.json")));
+    JsonNode v =
+        Json.MAPPER.readTree(
+            Files.readString(
+                Path.of(
+                    System.getProperty("oncf.spec-root", "../.."), "FEDERATION_SCENARIOS.json")));
     return StreamSupport.stream(v.path("cases").spliterator(), false)
         .map(n -> Arguments.of(n.path("name").asText(), n));
   }

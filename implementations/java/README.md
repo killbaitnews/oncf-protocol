@@ -3,13 +3,15 @@
 Implementación de la especificación **1.0.0-draft.3**, con Java 21, Spring Boot
 3.5.16 y Maven Wrapper. El protocolo es obra de Rafael Pastor
 ([oncfprotocol@proton.me](mailto:oncfprotocol@proton.me)); las especificaciones
-siguen bajo [CC BY 4.0](LICENSE). Este documento describe el código añadido.
+siguen bajo [CC BY 4.0](../../LICENSE). Este documento describe el código añadido.
 
 ## Compilar y ejecutar
 
 Configura `JAVA_HOME` con un JDK 21. El wrapper descarga Maven 3.9.9 si hace falta.
+Ejecuta los comandos de esta guía desde `implementations/java`:
 
 ```powershell
+cd implementations/java
 .\mvnw.cmd verify
 $env:ONCF_DOMAIN = 'mi-sitio.example'
 $env:ONCF_ADMIN_TOKEN = '<secreto-aleatorio-largo>'
@@ -35,6 +37,9 @@ ONCF_DOMAIN=mi-sitio.example ONCF_ADMIN_TOKEN='<secreto>' docker compose up --bu
 
 El contenedor ejecuta el JAR sin privilegios y conserva la base en un volumen.
 La construcción Docker ejecuta las pruebas; el contenedor necesita el proxy HTTPS.
+Compose usa la raíz del repositorio como contexto para incluir los vectores
+compartidos. Para construir directamente desde la raíz usa
+`docker build -f implementations/java/Dockerfile .`.
 
 ## Configuración
 
@@ -282,6 +287,6 @@ manipulaciones del transporte y cola saliente. El reloj se congela para las fixt
 El JAR incluye la aplicación y sus dependencias. Esta implementación no es una
 certificación de interoperabilidad: debe contrastarse con un peer independiente
 antes de afirmar interoperabilidad en producción. Docker necesita validación en
-un host con Docker disponible. El script documental `node scripts/verify-docs.mjs`
+un host con Docker disponible. El script documental `node ../../scripts/verify-docs.mjs`
 es independiente de la suite Java; en este checkout falla por la ausencia previa
 del archivo histórico `versions/0.2.0/README.md` y su directorio.
