@@ -1,0 +1,22 @@
+name: PHP protocol checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: implementations/php
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.6'
+          extensions: curl, intl, mbstring, pdo_sqlite, sodium
+          coverage: none
+      - run: composer validate --no-check-publish
+      - run: composer install --no-interaction --no-progress
+      - run: composer check-platform-reqs
+      - run: php bin/oncf lint
+      - run: php tests/run.php

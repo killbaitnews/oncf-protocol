@@ -1,0 +1,18 @@
+# Patterns are relative to the repository build context.
+**
+!implementations/
+!implementations/php/
+!implementations/php/bootstrap.php
+!implementations/php/composer.json
+!implementations/php/src/
+!implementations/php/src/**
+!implementations/php/public/
+!implementations/php/public/**
+!implementations/php/bin/
+!implementations/php/bin/**
+!implementations/php/tests/
+!implementations/php/tests/**
+!implementations/php/deploy/
+!implementations/php/deploy/**
+!TEST_VECTORS.json
+!FEDERATION_SCENARIOS.json

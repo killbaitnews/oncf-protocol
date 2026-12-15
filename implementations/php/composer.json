@@ -1,0 +1,22 @@
+{
+  "name": "oncf/protocol-server",
+  "description": "ONCF 1.0.0-draft.3 federation server and client for PHP 8.6",
+  "type": "project",
+  "require": {
+    "php": "^8.6",
+    "ext-curl": "*",
+    "ext-intl": "*",
+    "ext-json": "*",
+    "ext-mbstring": "*",
+    "ext-pdo": "*",
+    "ext-pdo_sqlite": "*",
+    "ext-sodium": "*"
+  },
+  "autoload": { "psr-4": { "Oncf\\": "src/" } },
+  "scripts": {
+    "test": "@php tests/run.php",
+    "lint": "@php bin/oncf lint",
+    "serve": "@php -S 127.0.0.1:8080 -t public public/index.php",
+    "worker": "@php bin/oncf worker"
+  }
+}

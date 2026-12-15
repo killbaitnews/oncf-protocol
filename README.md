@@ -105,12 +105,17 @@ discovery document, supported versions, and HTTPS endpoint availability
 before listing a participant. Listing is not a security or reliability
 certification.
 
-## Java / Spring Boot implementation
+## Implementations
 
-This repository includes a runnable Java 21 / Spring Boot implementation of
-1.0.0-draft.3. See [implementations/java/README.md](implementations/java/README.md) for build,
-configuration, bilateral setup, the local integration API, deployment, and tests.
-From `implementations/java`, build with `./mvnw verify` (`.\mvnw.cmd verify` on Windows).
+This repository includes implementations of 1.0.0-draft.3:
+
+- [Java 21 / Spring Boot](implementations/java/README.md): build with `./mvnw verify`
+  (`.\mvnw.cmd verify` on Windows) from `implementations/java`.
+- [PHP 8.6](implementations/php/README.md): run `php tests/run.php` from
+  `implementations/php`.
+
+Each implementation documents its configuration, bilateral setup, local integration
+API, deployment, and tests.
 Language implementations live under [implementations/](implementations/README.md),
 each in its own subdirectory.
 

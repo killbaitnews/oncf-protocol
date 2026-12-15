@@ -1,0 +1,5 @@
+/data/
+/vendor/
+/.tools/
+/.phpunit.cache/
+/composer.phar

@@ -1,0 +1,69 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+use Oncf\Application;
+use Oncf\Config;
+use Oncf\Crypto;
+use Oncf\Json;
+use Oncf\Store;
+use Oncf\Validation;
+
+require dirname(__DIR__) . '/bootstrap.php';
+
+try {
+    $command = $argv[1] ?? 'help';
+    if ($command === 'lint') {
+        $root = dirname(__DIR__);
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)) as $file) {
+            if (($file->getExtension() === 'php' || $file->getPathname() === __FILE__) && !str_contains($file->getPathname(), DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR)) {
+                passthru(escapeshellarg(PHP_BINARY) . ' -l ' . escapeshellarg($file->getPathname()), $status);
+                if ($status !== 0) {
+                    exit($status);
+                }
+            }
+        }
+        exit(0);
+    }
+    if ($command === 'keygen') {
+        $pair = sodium_crypto_sign_keypair();
+        echo Json::encode(Json::object(['secret_key' => Crypto::encode(sodium_crypto_sign_secretkey($pair)), 'public_key' => Crypto::encode(sodium_crypto_sign_publickey($pair))])) . PHP_EOL;
+        exit(0);
+    }
+    if ($command === 'key-transition') {
+        $domain = Validation::domain($argv[2] ?? '');
+        $secret = Crypto::secret(getenv('ONCF_SECRET_KEY') ?: '');
+        $record = Json::object(['domain' => $domain, 'old_key_id' => $argv[3] ?? '', 'new_key_id' => $argv[4] ?? '', 'new_public_key' => $argv[5] ?? '', 'issued_at' => gmdate('Y-m-d\TH:i:s\Z'), 'activation_at' => gmdate('Y-m-d\TH:i:s\Z'), 'expires_at' => gmdate('Y-m-d\TH:i:s\Z', time() + 604800)]);
+        Crypto::decode($record->new_public_key, 32);
+        $record->signature = Crypto::sign('ONCF-KEY-TRANSITION-V1' . "\n" . Json::canonical($record), $secret);
+        echo Json::encode($record) . PHP_EOL;
+        exit(0);
+    }
+    if ($command === 'worker' || $command === 'worker-once' || $command === 'expire') {
+        $app = new Application(Config::environment());
+        if ($command === 'expire') {
+            $app->store->transaction(function (object $state) use ($app): void {
+                $app->operations->expire($state);
+                foreach (Store::section($state, 'negotiations') as $request) {
+                    $app->negotiations->expire($request);
+                }
+            });
+            exit(0);
+        }
+        $lock = fopen($app->config->database . '.worker.lock', 'c');
+        if ($lock === false || !flock($lock, LOCK_EX | LOCK_NB)) {
+            throw new RuntimeException('Another ONCF worker is already running for this database.');
+        }
+        do {
+            $app->outbox->tick();
+            if ($command === 'worker') {
+                sleep(5);
+            }
+        } while ($command === 'worker');
+        exit(0);
+    }
+    echo "Usage: php bin/oncf <lint|keygen|key-transition|worker|worker-once|expire>\n";
+} catch (Throwable $e) {
+    fwrite(STDERR, 'ONCF: ' . $e->getMessage() . PHP_EOL);
+    exit(1);
+}
