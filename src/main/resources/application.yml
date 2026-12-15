@@ -1,0 +1,20 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: none
+spring:
+  datasource:
+    url: ${ONCF_DATABASE_URL:jdbc:h2:file:./data/oncf;DB_CLOSE_ON_EXIT=FALSE}
+    username: ${ONCF_DATABASE_USER:sa}
+    password: ${ONCF_DATABASE_PASSWORD:}
+  sql:
+    init:
+      mode: always
+oncf:
+  domain: ${ONCF_DOMAIN:localhost.example}
+  key-id: ${ONCF_KEY_ID:ed25519-1}
+  private-key: ${ONCF_PRIVATE_KEY:}
+  public-key: ${ONCF_PUBLIC_KEY:}
+  automatic-federation: ${ONCF_AUTOMATIC_FEDERATION:true}
+  admin-token: ${ONCF_ADMIN_TOKEN:}
+  requests-per-minute: 600
+  worker-delay: 5000

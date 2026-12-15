@@ -105,6 +105,13 @@ discovery document, supported versions, and HTTPS endpoint availability
 before listing a participant. Listing is not a security or reliability
 certification.
 
+## Java / Spring Boot implementation
+
+This repository includes a runnable Java 21 / Spring Boot implementation of
+1.0.0-draft.3. See [JAVA_IMPLEMENTATION.md](JAVA_IMPLEMENTATION.md) for build,
+configuration, bilateral setup, the local integration API, deployment, and tests.
+Build with `./mvnw verify` (`.\mvnw.cmd verify` on Windows).
+
 ## Protocol documents
 
   Document              Purpose

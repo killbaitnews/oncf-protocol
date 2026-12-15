@@ -1,0 +1,13 @@
+services:
+  oncf:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      ONCF_DOMAIN: ${ONCF_DOMAIN:?Set ONCF_DOMAIN}
+      ONCF_ADMIN_TOKEN: ${ONCF_ADMIN_TOKEN:?Set ONCF_ADMIN_TOKEN}
+    volumes:
+      - oncf-data:/app/data
+    restart: unless-stopped
+volumes:
+  oncf-data:
