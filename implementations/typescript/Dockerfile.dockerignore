@@ -1,0 +1,13 @@
+**
+!implementations/
+!implementations/typescript/
+!implementations/typescript/package.json
+!implementations/typescript/package-lock.json
+!implementations/typescript/tsconfig.json
+!implementations/typescript/README.md
+!implementations/typescript/src/
+!implementations/typescript/src/**
+!implementations/typescript/tests/
+!implementations/typescript/tests/**
+!TEST_VECTORS.json
+!FEDERATION_SCENARIOS.json

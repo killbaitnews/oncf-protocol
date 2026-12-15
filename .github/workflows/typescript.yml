@@ -1,0 +1,27 @@
+name: TypeScript protocol checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: implementations/typescript
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: implementations/typescript/package-lock.json
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.6"
+          extensions: curl, intl, mbstring, pdo_sqlite, sodium
+          coverage: none
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+      - run: npm run format:check
+      - run: ONCF_TEST_PHP="$(command -v php)" npm test
+      - run: npm pack --dry-run

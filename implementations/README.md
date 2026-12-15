@@ -8,6 +8,7 @@ its source code, instructions, build tools, and tests.
 | Java / Spring Boot | [java/](java/README.md) |
 | PHP 8.6 | [php/](php/README.md) |
 | Python 3.12+ | [python/](python/README.md) |
+| TypeScript / Node.js 24.14+ | [typescript/](typescript/README.md) |
 
 Future implementations will follow the same structure, with one directory per language.
 Specifications and test vectors are shared from the repository

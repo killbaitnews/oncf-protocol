@@ -115,6 +115,8 @@ This repository includes implementations of 1.0.0-draft.3:
   `implementations/php`.
 - [Python 3.12+](implementations/python/README.md): install with `python -m pip install -e .`
   and run `python -m unittest discover -s tests -t .` from `implementations/python`.
+- [TypeScript / Node.js 24.14+](implementations/typescript/README.md): run `npm ci`
+  and `npm test` from `implementations/typescript`.
 
 Each implementation documents its configuration, bilateral setup, local integration
 API, deployment, and tests.
