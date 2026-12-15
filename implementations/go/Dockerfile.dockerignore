@@ -1,0 +1,11 @@
+**
+!implementations/
+!implementations/go/
+!implementations/go/go.mod
+!implementations/go/go.sum
+!implementations/go/oncf/
+!implementations/go/oncf/**
+!implementations/go/cmd/
+!implementations/go/cmd/**
+!TEST_VECTORS.json
+!FEDERATION_SCENARIOS.json

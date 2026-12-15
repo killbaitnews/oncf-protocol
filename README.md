@@ -117,6 +117,8 @@ This repository includes implementations of 1.0.0-draft.3:
   and run `python -m unittest discover -s tests -t .` from `implementations/python`.
 - [TypeScript / Node.js 24.14+](implementations/typescript/README.md): run `npm ci`
   and `npm test` from `implementations/typescript`.
+- [Go 1.26+](implementations/go/README.md): run `go test ./...` and
+  `go build -o bin/oncf ./cmd/oncf` from `implementations/go`.
 
 Each implementation documents its configuration, bilateral setup, local integration
 API, deployment, and tests.

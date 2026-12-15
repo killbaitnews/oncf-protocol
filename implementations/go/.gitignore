@@ -1,0 +1,6 @@
+/bin/
+/data/
+/coverage.out
+/coverage.html
+*.exe
+*.test

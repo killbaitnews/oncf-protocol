@@ -1,0 +1,30 @@
+name: Go protocol checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        go: ["1.26.x", "1.27.x"]
+    defaults:
+      run:
+        working-directory: implementations/go
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go }}
+          cache-dependency-path: implementations/go/go.sum
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.6"
+          extensions: curl, intl, mbstring, pdo_sqlite, sodium
+          coverage: none
+      - run: go mod download
+      - run: go mod verify
+      - run: test -z "$(gofmt -l cmd oncf)"
+      - run: go vet ./...
+      - run: ONCF_TEST_PHP="$(command -v php)" go test -race -count=1 ./...
+      - run: CGO_ENABLED=0 go build -trimpath -o bin/oncf ./cmd/oncf
