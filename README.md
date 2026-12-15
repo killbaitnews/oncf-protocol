@@ -1,0 +1,166 @@
+# Open News Comment Federation (ONCF)
+
+**Draft version:** 1.0.0-draft.3\
+**Status:** Working draft; not a stable release\
+**Protocol author:** Rafael Pastor\
+**Contact:** [oncfprotocol@proton.me](mailto:oncfprotocol@proton.me)\
+**Documentation license:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (see [LICENSE](LICENSE))
+
+## Introduction
+
+Independent websites often publish or aggregate the same news while
+keeping their discussions isolated. Smaller and emerging websites can
+have difficulty attracting readers and sustaining active comment
+communities because each discussion is confined to one platform.
+
+The Open News Comment Federation (ONCF) is an open protocol that allows
+participating websites to exchange comments associated with the same
+original news article. It also helps readers discover other
+participating websites through shared discussions.
+
+ONCF is designed for independent implementations. It does not require a
+central service, a common software platform, a shared user account
+system, or a particular business model.
+
+## Goals
+
+-   Federate comments about the same original news article across
+    participating websites.
+-   Preserve attribution to the platform and author that originated each
+    comment.
+-   Support comment creation, updates, deletion, recovery, replies, and optional
+    votes and media.
+-   Allow each platform to retain control over authorization and local
+    moderation.
+-   Use domain-based identity and Ed25519 signatures to authenticate
+    federation traffic.
+-   Support incremental adoption through advertised capabilities.
+-   Remain open to free, commercial, and proprietary implementations.
+
+## Non-goals
+
+ONCF does not define: - A common user-account or identity-provider
+system. - A shared moderation policy or a central moderation
+authority. - A common ranking, recommendation, or voting system. - A
+common privacy policy, legal basis for processing, or application
+data-retention policy; minimal protocol-state retention is specified. - A mandatory logging or audit policy. - A payment, licensing,
+or revenue-sharing system between participants. - A central directory as
+a technical dependency for federation.
+
+## How it works
+
+1.  A platform publishes its ONCF discovery document at
+    `https://<domain>/.well-known/oncf.json`.
+2.  Platforms discover one another and verify their published public
+    keys and endpoints.
+3.  Federation is enabled only after both platforms have consented and
+    manually agreed their bilateral rules. An optional signed request
+    workflow supports submission and manual approval.
+4.  A sender transmits signed operations to a receiver.
+5.  The receiver authenticates the sender, checks authorization, applies
+    local moderation and capability rules, and processes operations
+    using idempotency and per-comment sequences.
+6.  Each platform remains responsible for its own content presentation,
+    moderation, privacy, and operations.
+
+## Federation setup and per-peer rules
+
+Administrators agree link-display rules separately for each bilateral
+relationship. The three links_to_* flags in discovery describe the
+website's global offers; authenticated health reports the effective
+rules agreed with the requesting peer. An optional source-IP allowlist
+can also be configured manually for each direction, in addition to
+signature and domain authorization checks.
+
+A site may advertise supports_automatic_federation and an endpoint for
+signed federation requests. This automates submission and retrieval of
+the decision, with mandatory manual approval by the receiving site's
+administrators. The initiating site's administrator approves starting negotiation, then
+both sides manually agree the exact rules. Receiving-site approval is
+provisional until a signed confirmation binds the shared agreement_id.
+Current health identifies the authorized relationship; historical approvals
+do not restore revoked authorization. IP restrictions remain optional.
+
+Contact emails are recommended in discovery, requests, and decisions
+to support that coordination. Administrator notifications and email
+delivery remain internal and outside ONCF. See
+[SPECIFICATION.md](SPECIFICATION.md) Section 13 and the
+[implementation examples](IMPLEMENTATION.md).
+
+## Participating websites directory
+
+The directory is informational and is not required for protocol
+discovery or federation. Inclusion does not grant authorization to
+exchange comments. Federation still requires discovery through
+`.well-known/oncf.json` and bilateral authorization.
+
+The initial directory is intentionally empty.
+
+A directory entry may include: - Domain. - Website name. - Public
+website URL. - Supported ONCF protocol version(s).
+
+Directory inclusion is voluntary. A site may request inclusion or
+removal. Directory maintainers should verify domain control, the
+discovery document, supported versions, and HTTPS endpoint availability
+before listing a participant. Listing is not a security or reliability
+certification.
+
+## Protocol documents
+
+  Document              Purpose
+  --------------------- --------------------------------------
+  `SPECIFICATION.md`    Normative protocol specification
+  `CHANGELOG.md`        Version history
+  `CONFORMANCE.md`      Conformance levels and testing
+  `IMPLEMENTATION.md`   Implementation guidance and examples
+  `EXTENSIONS.md`       Extension mechanism
+  `OEP.md`              ONCF Enhancement Proposal process
+  `LICENSE`             Documentation licensing terms
+
+## Versioning and compatibility
+
+Implementations advertise supported protocol versions. Federation
+requires at least one mutually supported version. Incompatible changes
+require a new major version; compatible additions and corrections may be
+released as minor or patch versions.
+
+Published versions remain available for reference. A version may be
+marked current, obsolete, or withdrawn. Implementations are not required
+to support old versions indefinitely, but should communicate support
+changes to their federation partners.
+
+The previous 0.2.0 draft is preserved unchanged under
+[versions/0.2.0](versions/0.2.0/README.md). This working draft targets
+version 1.0.0 because its wire behavior is incompatible with 0.2.0.
+It defines skip recovery, immediate terminal deletion, exact response
+signatures, and independent outgoing and incoming pause states. It has
+not been published as a stable release.
+
+See [CHANGELOG.md](CHANGELOG.md) for migration notes,
+[TEST_VECTORS.json](TEST_VECTORS.json) for signed fixtures, and
+[CONFORMANCE.md](CONFORMANCE.md) for verification requirements.
+
+## Governance
+
+ONCF is an open protocol. Anyone may implement it without permission or
+fees. Public improvement proposals are handled through the ONCF
+Enhancement Proposal (OEP) process described in `OEP.md`.
+
+## License
+
+The protocol documentation is licensed under Creative Commons
+Attribution 4.0 International (CC BY 4.0).
+
+Copyright (c) 2026 Rafael Pastor. When sharing the documentation, including
+adaptations, credit Rafael Pastor as the original protocol author, retain
+the supplied notices, identify changes, and link the license as required
+by CC BY 4.0. Attribution may be supplied in a reasonable manner appropriate
+to the medium and context. Contact:
+[oncfprotocol@proton.me](mailto:oncfprotocol@proton.me).
+
+The documentation license adds no requirement for an implementing website
+to display an ONCF credit or contact email on every page. It imposes no
+software license merely for implementing the protocol; reproduced
+documentation retains its applicable license. Actual federated comments
+and media are not automatically licensed by this documentation notice.
+See [LICENSE](LICENSE) for the attribution information and full license reference.

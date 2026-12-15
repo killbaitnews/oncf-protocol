@@ -1,0 +1,22 @@
+ONCF 1.0.0-draft.3 working draft repository
+
+Protocol author: Rafael Pastor
+Contact: oncfprotocol@proton.me
+Documentation license: CC BY 4.0 (see LICENSE)
+License URL: https://creativecommons.org/licenses/by/4.0/
+
+- CHANGELOG.md
+- CONFORMANCE.md
+- EXTENSIONS.md
+- IMPLEMENTATION.md
+- LICENSE
+- OEP.md
+- README.md
+- SPECIFICATION.md
+- TEST_VECTORS.json
+- FEDERATION_SCENARIOS.json
+- scripts/verify-docs.mjs
+- versions/0.2.0/ (unchanged historical documents and SHA256SUMS.json)
+
+Run node scripts/verify-docs.mjs for document and cryptographic fixture checks.
+This draft is not a stable release and has not undergone independent interoperability testing.

@@ -1,0 +1,463 @@
+{
+  "protocol_version": "1.0.0-draft.3",
+  "description": "Ordered reference cases interpreted against the normative state and transition tables; not a live-server implementation or interoperability proof.",
+  "initial_state": "pending",
+  "cases": [
+    {
+      "name": "approval alone grants no permission",
+      "events": [
+        "manual_accept",
+        "poll"
+      ],
+      "states": [
+        "accepted",
+        "accepted"
+      ],
+      "codes": [
+        "federation_accepted",
+        "federation_accepted"
+      ],
+      "http": [
+        202,
+        202
+      ],
+      "grants": [
+        false,
+        false
+      ]
+    },
+    {
+      "name": "confirmation completes negotiation",
+      "events": [
+        "manual_accept",
+        "confirm",
+        "poll"
+      ],
+      "states": [
+        "accepted",
+        "confirmed",
+        "confirmed"
+      ],
+      "codes": [
+        "federation_accepted",
+        "federation_confirmed",
+        "federation_confirmed"
+      ],
+      "http": [
+        202,
+        200,
+        200
+      ],
+      "grants": [
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "premature confirmation needs a new attempt",
+      "events": [
+        "confirm",
+        "manual_accept",
+        "confirm"
+      ],
+      "states": [
+        "pending",
+        "accepted",
+        "confirmed"
+      ],
+      "codes": [
+        "federation_not_accepted",
+        "federation_accepted",
+        "federation_confirmed"
+      ],
+      "http": [
+        409,
+        202,
+        200
+      ],
+      "grants": [
+        false,
+        false,
+        true
+      ]
+    },
+    {
+      "name": "agreement mismatch cannot activate",
+      "events": [
+        "manual_accept",
+        "confirm_wrong_agreement",
+        "confirm"
+      ],
+      "states": [
+        "accepted",
+        "accepted",
+        "confirmed"
+      ],
+      "codes": [
+        "federation_accepted",
+        "agreement_mismatch",
+        "federation_confirmed"
+      ],
+      "http": [
+        202,
+        409,
+        200
+      ],
+      "grants": [
+        false,
+        false,
+        true
+      ]
+    },
+    {
+      "name": "cancel pending request",
+      "events": [
+        "cancel",
+        "confirm",
+        "poll"
+      ],
+      "states": [
+        "cancelled",
+        "cancelled",
+        "cancelled"
+      ],
+      "codes": [
+        "federation_cancelled",
+        "federation_request_closed",
+        "federation_cancelled"
+      ],
+      "http": [
+        200,
+        409,
+        200
+      ],
+      "grants": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "cancel wins after approval",
+      "events": [
+        "manual_accept",
+        "cancel",
+        "confirm"
+      ],
+      "states": [
+        "accepted",
+        "cancelled",
+        "cancelled"
+      ],
+      "codes": [
+        "federation_accepted",
+        "federation_cancelled",
+        "federation_request_closed"
+      ],
+      "http": [
+        202,
+        200,
+        409
+      ],
+      "grants": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "confirmation wins cancellation race",
+      "events": [
+        "manual_accept",
+        "confirm",
+        "cancel"
+      ],
+      "states": [
+        "accepted",
+        "confirmed",
+        "confirmed"
+      ],
+      "codes": [
+        "federation_accepted",
+        "federation_confirmed",
+        "federation_request_closed"
+      ],
+      "http": [
+        202,
+        200,
+        409
+      ],
+      "grants": [
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "approval may be withdrawn before confirmation",
+      "events": [
+        "manual_accept",
+        "manual_reject",
+        "confirm"
+      ],
+      "states": [
+        "accepted",
+        "rejected",
+        "rejected"
+      ],
+      "codes": [
+        "federation_accepted",
+        "federation_rejected",
+        "federation_request_closed"
+      ],
+      "http": [
+        202,
+        200,
+        409
+      ],
+      "grants": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "initial rejection is terminal",
+      "events": [
+        "manual_reject",
+        "confirm",
+        "cancel"
+      ],
+      "states": [
+        "rejected",
+        "rejected",
+        "rejected"
+      ],
+      "codes": [
+        "federation_rejected",
+        "federation_request_closed",
+        "federation_request_closed"
+      ],
+      "http": [
+        200,
+        409,
+        409
+      ],
+      "grants": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "pending deadline then confirmation",
+      "events": [
+        "deadline",
+        "confirm",
+        "poll"
+      ],
+      "states": [
+        "expired",
+        "expired",
+        "expired"
+      ],
+      "codes": [
+        "federation_expired",
+        "federation_request_closed",
+        "federation_expired"
+      ],
+      "http": [
+        200,
+        409,
+        200
+      ],
+      "grants": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "accepted request also expires",
+      "events": [
+        "manual_accept",
+        "deadline",
+        "confirm"
+      ],
+      "states": [
+        "accepted",
+        "expired",
+        "expired"
+      ],
+      "codes": [
+        "federation_accepted",
+        "federation_expired",
+        "federation_request_closed"
+      ],
+      "http": [
+        202,
+        200,
+        409
+      ],
+      "grants": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "confirmation at exact deadline loses",
+      "events": [
+        "manual_accept",
+        "confirm_at_deadline"
+      ],
+      "states": [
+        "accepted",
+        "expired"
+      ],
+      "codes": [
+        "federation_accepted",
+        "federation_request_closed"
+      ],
+      "http": [
+        202,
+        409
+      ],
+      "grants": [
+        false,
+        false
+      ]
+    },
+    {
+      "name": "cancellation at exact deadline observes expiry",
+      "events": [
+        "manual_accept",
+        "cancel_at_deadline",
+        "poll"
+      ],
+      "states": [
+        "accepted",
+        "expired",
+        "expired"
+      ],
+      "codes": [
+        "federation_accepted",
+        "federation_request_closed",
+        "federation_expired"
+      ],
+      "http": [
+        202,
+        409,
+        200
+      ],
+      "grants": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "lost confirmation response can be retrieved",
+      "events": [
+        "manual_accept",
+        "confirm",
+        "retry_confirm"
+      ],
+      "states": [
+        "accepted",
+        "confirmed",
+        "confirmed"
+      ],
+      "codes": [
+        "federation_accepted",
+        "federation_confirmed",
+        "federation_confirmed"
+      ],
+      "http": [
+        202,
+        200,
+        200
+      ],
+      "grants": [
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "retry cannot restore revoked authorization",
+      "events": [
+        "manual_accept",
+        "confirm",
+        "revoke_local",
+        "retry_confirm",
+        "poll"
+      ],
+      "states": [
+        "accepted",
+        "confirmed",
+        "confirmed",
+        "confirmed",
+        "confirmed"
+      ],
+      "codes": [
+        "federation_accepted",
+        "federation_confirmed",
+        "local_revocation",
+        "federation_confirmed",
+        "federation_confirmed"
+      ],
+      "http": [
+        202,
+        200,
+        null,
+        200,
+        200
+      ],
+      "grants": [
+        false,
+        true,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "deadline does not expire confirmed history",
+      "events": [
+        "manual_accept",
+        "confirm",
+        "deadline"
+      ],
+      "states": [
+        "accepted",
+        "confirmed",
+        "confirmed"
+      ],
+      "codes": [
+        "federation_accepted",
+        "federation_confirmed",
+        "federation_confirmed"
+      ],
+      "http": [
+        202,
+        200,
+        200
+      ],
+      "grants": [
+        false,
+        true,
+        true
+      ]
+    }
+  ],
+  "documentation_attribution": {
+    "protocol_author": "Rafael Pastor",
+    "contact_email": "oncfprotocol@proton.me",
+    "copyright": "Copyright (c) 2026 Rafael Pastor",
+    "documentation_license": "CC BY 4.0",
+    "license_file": "LICENSE",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/"
+  }
+}
