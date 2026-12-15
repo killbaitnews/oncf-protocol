@@ -1,6 +1,5 @@
-target/
-data/
-.tools/
+# Shared repository tools and editor/local files.
+/.tools/
 *.log
 .env
 .idea/

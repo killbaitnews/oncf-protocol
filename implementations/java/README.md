@@ -1,90 +1,99 @@
-# Implementación Java de ONCF
+# ONCF Java Implementation
 
-Implementación de la especificación **1.0.0-draft.3**, con Java 21, Spring Boot
-3.5.16 y Maven Wrapper. El protocolo es obra de Rafael Pastor
-([oncfprotocol@proton.me](mailto:oncfprotocol@proton.me)); las especificaciones
-siguen bajo [CC BY 4.0](../../LICENSE). Este documento describe el código añadido.
+Implementation of **1.0.0-draft.3** using Java 21, Spring Boot 3.5.16, and Maven
+Wrapper. The protocol was authored by Rafael Pastor
+([oncfprotocol@proton.me](mailto:oncfprotocol@proton.me)); its specifications
+remain under [CC BY 4.0](../../LICENSE). This document describes the implementation.
 
-## Compilar y ejecutar
+## Build and run
 
-Configura `JAVA_HOME` con un JDK 21. El wrapper descarga Maven 3.9.9 si hace falta.
-Ejecuta los comandos de esta guía desde `implementations/java`:
+Set `JAVA_HOME` to a JDK 21 installation. The wrapper downloads Maven 3.9.9 when
+needed. From the repository root, enter `implementations/java`, then run the
+remaining commands from that directory:
 
 ```powershell
 cd implementations/java
 .\mvnw.cmd verify
-$env:ONCF_DOMAIN = 'mi-sitio.example'
-$env:ONCF_ADMIN_TOKEN = '<secreto-aleatorio-largo>'
+$env:ONCF_DOMAIN = 'my-site.example'
+$env:ONCF_ADMIN_TOKEN = '<long-random-secret>'
 java -jar target/oncf-server-1.0.0-draft.3.jar
 ```
 
-En Linux/macOS utiliza `sh mvnw verify`. Para desarrollo también puedes usar
-`mvn spring-boot:run`. El servicio escucha en el puerto 8080. Discovery y los
-ocho endpoints ONCF usan las rutas estándar de SPECIFICATION.md.
+On Linux/macOS, use `sh mvnw verify`. For development, you can also use
+`mvn spring-boot:run`. The service listens on port 8080. Discovery and the eight
+ONCF endpoints use the standard paths in [SPECIFICATION.md](../../SPECIFICATION.md).
 
-En producción publica el servicio mediante HTTPS con un proxy inverso. La URL
-pública de discovery debe ser `https://<ONCF_DOMAIN>/.well-known/oncf.json`.
-Protege `/admin/oncf/**` con el token y con acceso de red administrativo.
-HTTP en localhost sirve para desarrollo; los accesos salientes a peers siempre
-usan HTTPS y validación de certificados. No se descargan imágenes, vídeos ni
-destinos de enlaces.
+In production, expose the service over HTTPS through a reverse proxy. The public
+discovery URL must be `https://<ONCF_DOMAIN>/.well-known/oncf.json`.
+Protect `/admin/oncf/**` with the token and administrative network access controls.
+Localhost HTTP is available for development; outgoing peer requests always use
+HTTPS with certificate validation. Images, videos, and link destinations are not
+downloaded.
 
-También se incluye `Dockerfile` y `compose.yml`:
+A `Dockerfile` and `compose.yml` are also included:
 
 ```sh
-ONCF_DOMAIN=mi-sitio.example ONCF_ADMIN_TOKEN='<secreto>' docker compose up --build
+ONCF_DOMAIN=my-site.example ONCF_ADMIN_TOKEN='<secret>' docker compose up --build
 ```
 
-El contenedor ejecuta el JAR sin privilegios y conserva la base en un volumen.
-La construcción Docker ejecuta las pruebas; el contenedor necesita el proxy HTTPS.
-Compose usa la raíz del repositorio como contexto para incluir los vectores
-compartidos. Para construir directamente desde la raíz usa
+The container runs the JAR without root privileges and keeps the database in a
+volume. The Docker build runs the tests; deployment still requires an HTTPS proxy.
+Compose uses the repository root as its build context to include the shared test
+vectors. To build directly from the repository root, run
 `docker build -f implementations/java/Dockerfile .`.
 
-## Configuración
+Java-specific Git exclusions are in `.gitignore`. Image build exclusions are in
+`Dockerfile.dockerignore`, alongside the Dockerfile. This filename applies those
+exclusions even though the build context is the repository root.
+The CI workflow is in `../../.github/workflows/java.yml`, as required by GitHub
+Actions; its commands run inside `implementations/java`.
 
-| Variable / propiedad | Uso |
+## Configuration
+
+| Variable / property | Purpose |
 | --- | --- |
-| `ONCF_DOMAIN` | Dominio propio en minúsculas y forma IDNA ASCII, sin puerto |
-| `ONCF_ADMIN_TOKEN` | Bearer token de integración; si está vacío, administración devuelve 404 |
-| `ONCF_KEY_ID` | Identificador de la clave de firma, por defecto `ed25519-1` |
-| `ONCF_PRIVATE_KEY` | Clave Ed25519 PKCS#8, Base64URL sin padding |
-| `ONCF_PUBLIC_KEY` | Clave pública Ed25519 de 32 bytes, Base64URL sin padding |
-| `ONCF_DATABASE_URL` | Por defecto `jdbc:h2:file:./data/oncf;DB_CLOSE_ON_EXIT=FALSE` |
-| `ONCF_DATABASE_USER`, `ONCF_DATABASE_PASSWORD` | Credenciales de la base |
-| `ONCF_AUTOMATIC_FEDERATION` | Aceptar nuevas solicitudes; no aprueba ninguna automáticamente |
-| `PORT` | Puerto HTTP local, por defecto 8080 |
-| `oncf.requests-per-minute` | Límite por dominio autenticado; por defecto 600 |
-| `oncf.contact-emails`, `oncf.languages` | Contactos y lista orientativa de idiomas |
-| `oncf.capabilities.<nombre>` | Capacidades globales; las dos obligatorias siempre son true |
+| `ONCF_DOMAIN` | Local domain in lowercase IDNA ASCII form, without a port |
+| `ONCF_ADMIN_TOKEN` | Integration Bearer token; an empty value disables administration with HTTP 404 |
+| `ONCF_KEY_ID` | Signing key identifier; defaults to `ed25519-1` |
+| `ONCF_PRIVATE_KEY` | Ed25519 PKCS#8 private key, encoded as unpadded Base64URL |
+| `ONCF_PUBLIC_KEY` | 32-byte Ed25519 public key, encoded as unpadded Base64URL |
+| `ONCF_DATABASE_URL` | Defaults to `jdbc:h2:file:./data/oncf;DB_CLOSE_ON_EXIT=FALSE` |
+| `ONCF_DATABASE_USER`, `ONCF_DATABASE_PASSWORD` | Database credentials |
+| `ONCF_AUTOMATIC_FEDERATION` | Accept new requests; never approves them automatically |
+| `PORT` | Local HTTP port; defaults to 8080 |
+| `oncf.requests-per-minute` | Limit per authenticated domain; defaults to 600 |
+| `oncf.contact-emails`, `oncf.languages` | Contacts and an advisory list of supported languages |
+| `oncf.capabilities.<name>` | Global capabilities; the two mandatory capabilities must remain true |
 
-Si no proporcionas claves, el servicio genera un par y lo conserva en la base.
-Respalda y protege ese volumen: contiene la identidad privada, datos de comentarios
-y configuración local. No uses las claves de TEST_VECTORS.json para operar un nodo.
-No cambies de dominio sobre una base existente: crea una identidad y base separadas.
+If no keys are supplied, the service generates a pair and stores it in the
+database. Back up and protect that volume: it contains the private identity,
+comment data, and local configuration. Do not use keys from TEST_VECTORS.json to
+operate a node. Do not change domains on an existing database; create a separate
+identity and database instead.
 
-Las imágenes, vídeos, enlaces, ediciones y votos están habilitados por defecto;
-los enlaces a perfiles están deshabilitados. Se puede desactivar cualquier
-capacidad opcional. Los recursos no admitidos se omiten, sin rechazar el comentario.
-El contenido se almacena como texto plano, sin interpretarlo como HTML o Markdown.
+Images, videos, links, edits, and votes are enabled by default; profile links are
+disabled. Any optional capability can be disabled. Unsupported resources are
+omitted without rejecting the comment. Content is stored as plain text and is
+not interpreted as HTML or Markdown.
 
-`server.forward-headers-strategy` vale `none`: los encabezados de forwarding no
-pueden falsificar la IP de origen. Si hay proxy y se usan allowlists, configura
-Tomcat con las IP concretas de proxies de confianza (`server.tomcat.remoteip.*`)
-y cambia la estrategia a `native`. No confíes en todos los proxies.
+`server.forward-headers-strategy` defaults to `none`, so forwarding headers cannot
+spoof the source IP. When using a proxy with IP allowlists, configure Tomcat with
+the specific trusted proxy addresses (`server.tomcat.remoteip.*`) and change the
+strategy to `native`. Do not trust all proxies.
 
-## Acuerdo bilateral manual
+## Manual bilateral agreement
 
-Todas las llamadas siguientes usan `Authorization: Bearer <ONCF_ADMIN_TOKEN>`
-y `Content-Type: application/json`. Son una API local de integración, fuera del
-protocolo ONCF. Los dominios son variables de ruta. Los UUID de ejemplo tienen
-formato v4: en una relación real deben ser nuevos y acordados por ambos lados.
+All calls below use `Authorization: Bearer <ONCF_ADMIN_TOKEN>` and
+`Content-Type: application/json`. They belong to the local integration API,
+which is outside the ONCF wire protocol. Domains are path parameters. Example
+UUIDs use version 4 format; real relationships require fresh identifiers agreed
+by both parties.
 
-1. Ambos administradores verifican discovery y acuerdan las reglas de las dos
-   direcciones. Registran el mismo `agreement_id` en cada nodo:
+1. Both administrators verify discovery and agree on the rules for each
+   direction. They register the same `agreement_id` on each node:
 
 ```http
-POST /admin/oncf/peers/otro-sitio.example/rules
+POST /admin/oncf/peers/other-site.example/rules
 
 {
   "agreement_id": "550e8400-e29b-41d4-a716-446655440070",
@@ -98,17 +107,18 @@ POST /admin/oncf/peers/otro-sitio.example/rules
 }
 ```
 
-`links` describe lo que **este sitio** mostrará para ese peer. Los tres valores
-son obligatorios y no pueden superar las ofertas globales. El otro sitio registra
-sus propias reglas de visualización. Una lista `source_ips` vacía no restringe IPs;
-si contiene IPs o redes CIDR, se aplica a comentarios, actualizaciones, borrados,
-skips y lotes. `ip_scope` puede añadir `health`, `control` o `federation-requests`.
-Ningún mensaje remoto instala esas reglas.
+`links` describes what **this site** will display for that peer. All three values
+are required and cannot exceed the global offers. The other site records its own
+display rules. An empty `source_ips` list imposes no IP restriction. A list of
+addresses or CIDR networks applies to creates, updates, deletions, skips, and
+batches. `ip_scope` can additionally include `health`, `control`, or
+`federation-requests`. Remote messages never install these rules.
 
-2. Registran también el mismo `relationship_id` y activan la recepción en ambos:
+2. They also register the same `relationship_id` and enable incoming federation
+   on both nodes:
 
 ```http
-POST /admin/oncf/peers/otro-sitio.example/activate
+POST /admin/oncf/peers/other-site.example/activate
 
 {
   "relationship_id": "550e8400-e29b-41d4-a716-446655440071",
@@ -116,177 +126,184 @@ POST /admin/oncf/peers/otro-sitio.example/activate
 }
 ```
 
-3. En cada sitio ejecutan `POST /admin/oncf/peers/otro-sitio.example/enable-outgoing`
-   con `{}`. El servicio obtiene health firmado y solo habilita el envío cuando
-   coinciden autorización y ambos IDs. Una pausa saliente del otro sitio no bloquea
-   nuestra salida. La falta de aceptación entrante sí detiene nuevas operaciones,
-   con la excepción del borrado.
+3. On each site, call
+   `POST /admin/oncf/peers/other-site.example/enable-outgoing` with `{}`. The service
+   obtains signed health and enables sending only when authorization and both IDs
+   match. The peer's outgoing pause does not stop our outgoing traffic. A peer
+   that stops accepting incoming operations blocks new transmissions, except
+   deletions.
 
-Cambiar reglas de una relación activa requiere revocarla y renovar el acuerdo con
-nuevos IDs. `POST .../revoke` con `{}` retira el consentimiento local inmediatamente.
-Conserva el historial y cualquier negociación saliente pendiente de reconciliación.
-La activación manual rechaza negociaciones entrantes provisionales y exige resolver
-las salientes antes de reemplazar una relación. No reinicia las secuencias.
+Changing an active relationship's rules requires revocation and renewal with new
+IDs. `POST .../revoke` with `{}` withdraws local consent immediately. It preserves
+history and any outgoing negotiation that still needs reconciliation. Manual
+activation rejects provisional incoming negotiations and requires outgoing ones
+to be resolved before replacing a relationship. It does not reset sequences.
 
-## Negociación mediante ONCF
+## Negotiation through ONCF
 
-1. El administrador de A inicia `POST /admin/oncf/requests/b.example/start`.
-   La intención y el mensaje original quedan guardados antes del primer envío.
-2. B consulta `GET /admin/oncf/negotiations`. Ambos administradores acuerdan
-   y registran las reglas anteriores con el mismo UUID.
-3. B aprueba mediante
-   `POST /admin/oncf/negotiations/a.example/<request-id>/accept`, cuerpo
-   `{"agreement_id":"<UUID-acordado>"}`. Para rechazar usa `/reject`, cuerpo `{}`.
-   La aprobación sigue siendo provisional.
-4. A consulta `GET /admin/oncf/outgoing_intents` hasta recibir la aceptación
-   verificada. Su administrador confirma con
-   `POST /admin/oncf/requests/b.example/confirm`. A prepara duraderamente su recepción
-   antes de encolar la confirmación y mantiene pausado su envío.
-5. Tras verificarse la confirmación, A ejecuta `enable-outgoing`, que exige además
-   health firmado y coincidente. B también comprueba health antes de transmitir.
+1. A's administrator calls `POST /admin/oncf/requests/b.example/start`. The intent
+   and original message are stored before the first transmission.
+2. B checks `GET /admin/oncf/negotiations`. Both administrators agree on and
+   register the rules described above using the same UUID.
+3. B approves through
+   `POST /admin/oncf/negotiations/a.example/<request-id>/accept`, with body
+   `{"agreement_id":"<agreed-UUID>"}`. To reject, use `/reject` with `{}`.
+   Approval remains provisional.
+4. A checks `GET /admin/oncf/outgoing_intents` until verified acceptance arrives.
+   Its administrator confirms through
+   `POST /admin/oncf/requests/b.example/confirm`. A durably prepares incoming
+   authorization before queuing the confirmation and keeps outgoing traffic paused.
+5. After confirmation is verified, A calls `enable-outgoing`, which also requires
+   matching signed health. B checks health before transmitting as well.
 
-El polling reutiliza el cuerpo e ID originales y respeta el `retry_after` firmado.
-La confirmación perdida se reintenta con su ID original. Ningún resultado histórico
-restaura permisos revocados. La preparación expira al plazo original salvo que se
-haya verificado la confirmación; tras entrega incierta se reconcilia con el resultado
-firmado, health actual y consentimiento local todavía válido.
+Polling reuses the original body and ID and respects the signed `retry_after`.
+A lost confirmation is retried using its original ID. Historical results never
+restore revoked permissions. Preparation expires at the original deadline unless
+confirmation has been verified. After uncertain delivery, reconcile the signed
+result with current health and still-valid local consent.
 
-Para retirar una solicitud sin confirmación en curso, usa
-`POST /admin/oncf/requests/<peer>/cancel`. Confirmación y cancelación no se emiten
-concurrentemente. Si la confirmación ya se transmitió, revoca localmente y resuelve
-con el administrador remoto si ganó la confirmación. `/requests/<peer>/resolve`
-elimina una intención local solo cuando se conoce un estado terminal firmado.
-Un cambio de `automatic-federation` no interrumpe solicitudes ya admitidas.
+To withdraw a request without a confirmation in progress, call
+`POST /admin/oncf/requests/<peer>/cancel`. Confirmation and cancellation are not
+issued concurrently. If confirmation has already been transmitted, revoke
+locally and coordinate with the remote administrator to determine whether
+confirmation won. `/requests/<peer>/resolve` removes a local intent only when a
+signed terminal state is known. Changing `automatic-federation` does not interrupt
+requests that have already been admitted.
 
-## Integrar comentarios locales
+## Integrate local comments
 
-Encola una creación por receptor mediante `POST /admin/oncf/outbox/<peer>`:
+Queue a create for each receiver through `POST /admin/oncf/outbox/<peer>`:
 
 ```json
 {
   "operation": "create",
-  "comment_id": "comentario-1@mi-sitio.example",
+  "comment_id": "comment-1@my-site.example",
   "comment": {
-    "id": "comentario-1@mi-sitio.example",
-    "original_domain": "mi-sitio.example",
-    "news_url": "https://noticias.example/articulo?utm_source=web",
-    "author_id": "identificador-opaco",
-    "author_name": "Autora",
-    "content": "Un comentario.\nSe conservan los saltos de línea.",
+    "id": "comment-1@my-site.example",
+    "original_domain": "my-site.example",
+    "news_url": "https://news.example/article?utm_source=web",
+    "author_id": "opaque-identifier",
+    "author_name": "Author",
+    "content": "A comment.\nLine breaks are preserved.",
     "published_at": "2026-12-15T10:00:00Z",
-    "language": "es"
+    "language": "en"
   }
 }
 ```
 
-No envíes `sequence`: se asigna atómicamente justo antes de transmitir por primera
-vez. Puedes aportar un UUID v4 `operation_id` o dejar que el servidor lo genere.
-Conserva el ID devuelto para consultar la cola. La versión se añade automáticamente.
-Para ediciones usa `operation: update`, `update_type: content`, y un `comment` con
-`id`, `updated_at` y los campos mutables que quieras cambiar. Para votos usa
-`update_type: votes` con `upvotes` y/o `downvotes`. Para borrar o recuperar un hueco
-usa `operation: delete` o `skip`, sin `comment`.
+Do not supply `sequence`: it is assigned atomically immediately before the first
+transmission. You can provide a UUID v4 `operation_id` or let the server generate
+one. Keep the returned ID to inspect the queue. The version is added automatically.
+For edits, use `operation: update`, `update_type: content`, and a `comment` object
+with `id`, `updated_at`, and the mutable fields to change. For votes, use
+`update_type: votes` with `upvotes` and/or `downvotes`. To delete or recover a gap,
+use `operation: delete` or `skip`, without `comment`.
 
-El worker valida health antes de cada intento ordinario, por lo que supera la
-frecuencia mínima recomendada de 15 minutos mientras hay tráfico. Los IDs y datos
-de una transmisión no cambian. Las autenticaciones de transporte sí son nuevas.
-La cola respeta pausas, capacidades, 202/429 y backoff; detiene cambios posteriores
-de un comentario con un hueco pendiente. Un fallo de health conserva los cambios.
+The worker validates health before each ordinary attempt, exceeding the
+recommended minimum frequency of fifteen minutes while traffic is flowing.
+Transmitted IDs and data never change; each transport attempt uses fresh
+authentication. The queue respects pauses, capabilities, 202/429 responses, and
+backoff. It stops later changes to a comment while a sequence gap remains pending.
+A health failure preserves queued changes.
 
-Después de siete días, el estado `recovery_required` detiene reintentos rutinarios.
-`POST /admin/oncf/outbox/<peer>/<operation-id>/recover` permite reintentar explícitamente
-el mensaje original. También puedes encolar skip o delete; su éxito finaliza y
-elimina los payloads abandonados que cubren. Un skip exige que el receptor ya haya
-consumido la creación. No se renumeran operaciones transmitidas.
+After seven days, `recovery_required` stops routine retries.
+`POST /admin/oncf/outbox/<peer>/<operation-id>/recover` explicitly retries the
+original message. You can also queue skip or delete; success finalizes and removes
+the abandoned payloads they cover. A skip requires the receiver to have consumed
+the create. Transmitted operations are never renumbered.
 
-Si una operación recibió un rechazo permanente **antes de su admisión**, puedes
-corregirla en su secuencia no reservada mediante
-`POST /admin/oncf/outbox/<peer>/<id>/replace`, cuerpo
-`{"pre_admission_rejection":true,"operation":{...operación corregida sin sequence...}}`.
-El servicio crea otro ID y conserva esa secuencia. La marca confirma que el
-administrador comprobó que el rechazo ocurrió antes de admisión; no la uses para
-un rechazo al procesar una actualización ya admitida. En ese caso usa skip o
-continúa con la secuencia siguiente. Las reservas existentes no se reasignan.
+If an operation received a permanent rejection **before admission**, correct it
+at its unreserved sequence through `POST /admin/oncf/outbox/<peer>/<id>/replace`.
+The body contains `pre_admission_rejection: true` and an `operation` object with
+the corrected operation, without `sequence`. The service creates a new ID and
+preserves that sequence. The flag confirms that the administrator checked that
+rejection occurred before admission. Do not use it for a rejection while processing
+an already admitted update; use skip or continue at the next sequence instead.
+Existing reservations are never reassigned.
 
-## Administración y datos
+## Administration and data
 
-| Acción | Ruta y cuerpo |
+| Action | Route and body |
 | --- | --- |
-| Consultar estado | `GET /admin/oncf/{peers,negotiations,outgoing_intents,outbox,operations,comments}` |
-| Pausar salida | `POST /admin/oncf/peers/<peer>/pause`, `{}` |
-| Reanudar salida | `POST /admin/oncf/peers/<peer>/enable-outgoing`, `{}` |
-| Cambiar aceptación entrante | `POST /admin/oncf/peers/<peer>/acceptance`, `{"accepting":false}` |
-| Bloquear/desbloquear autor | `POST /admin/oncf/blocks`, `{"domain":"peer.example","author_id":"opaque","blocked":true}` |
-| Retirar consentimiento | `POST /admin/oncf/peers/<peer>/revoke`, `{}` |
+| Inspect state | `GET /admin/oncf/{peers,negotiations,outgoing_intents,outbox,operations,comments}` |
+| Pause outgoing traffic | `POST /admin/oncf/peers/<peer>/pause`, `{}` |
+| Resume outgoing traffic | `POST /admin/oncf/peers/<peer>/enable-outgoing`, `{}` |
+| Change incoming acceptance | `POST /admin/oncf/peers/<peer>/acceptance`, `{"accepting":false}` |
+| Block/unblock an author | `POST /admin/oncf/blocks`, `{"domain":"peer.example","author_id":"opaque","blocked":true}` |
+| Withdraw consent | `POST /admin/oncf/peers/<peer>/revoke`, `{}` |
 
-El bloqueo se aplica por dominio y autor. Una creación suprimida y sus actualizaciones
-devuelven el mismo accepted/success que una creación visible. No existe una API
-remota que revele la moderación. Los borrados y skips no se someten al bloqueo.
+Blocking is scoped to domain and author. A suppressed create and its updates
+return the same accepted/success result as visible content. No remote API reveals
+moderation decisions. Blocking does not intercept delete or skip.
 
-Los comentarios recibidos están disponibles para la aplicación anfitriona mediante
-la API administrativa o `Store`. La presentación es responsabilidad de esa aplicación:
-texto plano escapado, atribución con dominio, enlaces pactados cuando exista destino
-y marcador de padre borrado. Los enlaces a perfiles requieren un resolver acordado
-manualmente; nunca se construyen a partir del author_id por inferencia. ONCF no
-define un frontend, usuarios locales ni transporte de correo administrativo.
+Received comments are available to the host application through the administrative
+API or `Store`. That application is responsible for presentation: escaped plain
+text, attribution including the origin domain, agreed links when destinations are
+available, and a deleted-parent marker. Profile links require a manually agreed
+resolver; never infer them from author_id. ONCF does not define a frontend, local
+user accounts, or administrative email delivery.
 
-## Persistencia y arquitectura
+## Persistence and architecture
 
-`Store` usa una transacción JDBC y bloqueo de fila para serializar comentarios,
-negociación y administración. La base H2 en disco conserva el estado entre arranques.
-Secciones diferentes guardan contenido visible, payloads pendientes, tombstones,
-reservas, fingerprints, resultados técnicos, reglas, nonces y cola saliente. Los
-registros permanentes de resultados no incluyen contenido ni atribución, contactos
-o URLs de presentación. Borrar elimina el contenido actual y todos los payloads
-pendientes afectados; conserva las reservas y resultados mínimos requeridos.
+`Store` uses a JDBC transaction and row lock to serialize comment, negotiation,
+and administrative transitions. The file-based H2 database preserves state across
+restarts. Separate sections store visible content, pending payloads, tombstones,
+reservations, fingerprints, technical results, rules, nonces, and the outgoing
+queue. Permanent result records exclude content, attribution, contacts, and
+presentation URLs. Deletion removes current content and all affected pending
+payloads while preserving the required minimal reservations and results.
 
-El almacenamiento utiliza un documento transaccional único para facilitar una
-referencia ejecutable y auditable. Su coste crece con el historial permanente y
-serializa la escritura de todos los peers. Para un despliegue de gran volumen,
-sustituye `Store` por tablas e índices por comentario/operación conservando los mismos
-límites transaccionales. El worker está diseñado para una instancia activa; no
-ejecutes varios workers sobre la misma base sin incorporar leases distribuidos.
-El borrado lógico no es borrado seguro de páginas antiguas del motor, backups o logs:
-la política de mantenimiento y retención física corresponde al operador.
+Storage uses a single transactional document to provide an executable, auditable
+reference. Its cost grows with permanent history, and it serializes writes across
+all peers. For high-volume deployments, replace `Store` with per-comment and
+per-operation tables and indexes while preserving the transaction boundaries.
+The worker is designed for one active instance; do not run multiple workers
+against the same database without distributed leases. Logical deletion does not
+securely erase old database pages, backups, or logs. Physical retention and
+maintenance policies remain the operator's responsibility.
 
-`PublicHttp` valida las direcciones DNS en el establecimiento de conexión y conserva
-la validación TLS del hostname. Rechaza destinos privados y especiales, redirecciones,
-query/fragment y respuestas de más de 1 MiB. No usa proxy HTTP implícito. Un destino
-que solo funciona mediante redirección debe corregir su discovery o endpoint.
+`PublicHttp` validates DNS addresses when establishing a connection and preserves
+TLS hostname validation. It rejects private and special-use destinations,
+redirects, query strings/fragments, and responses larger than 1 MiB. It does not
+implicitly use an HTTP proxy. A destination that requires redirects must correct
+its discovery document or endpoint.
 
-## Claves y rotación
+## Keys and rotation
 
-El material externo se configura con `ONCF_PRIVATE_KEY` y `ONCF_PUBLIC_KEY`; debe
-corresponder al mismo par. Se pueden publicar claves previas mediante
-`oncf.additional-public-keys`, lista de mapas con `key_id`, `algorithm`, `public_key`,
-`status` y `created_at`. Los nombres de esos campos usan guiones bajos, como en ONCF.
-Durante una rotación publica ambas, mantén la anterior `rotating` durante siete días
-y después publícala como `revoked`. Cambia también `ONCF_KEY_ID` al activar la nueva.
-Los receptores refrescan discovery cada quince minutos y ante un key_id desconocido;
-rechazan cambios del material bajo un ID existente y no rehabilitan claves revocadas.
+Configure external key material through `ONCF_PRIVATE_KEY` and `ONCF_PUBLIC_KEY`;
+they must belong to the same pair. Publish previous keys through
+`oncf.additional-public-keys`, a list of maps containing `key_id`, `algorithm`,
+`public_key`, `status`, and `created_at`. These field names use underscores, as in
+ONCF. During rotation, publish both keys, keep the old key `rotating` for seven
+days, then publish it as `revoked`. Set `ONCF_KEY_ID` when activating the new key.
+Receivers refresh discovery every fifteen minutes and when encountering an
+unknown key_id. They reject changed key material under an existing ID and never
+rehabilitate revoked keys.
 
-`org.oncf.KeyTool` genera pares offline. Con argumentos
-`<domain> <old-key-id> <new-key-id>` y `ONCF_PRIVATE_KEY` genera también la declaración
-de transición firmada por la anterior. Puede ejecutarse desde el IDE o usando el
-classpath de compilación. Su salida contiene el secreto nuevo: guárdalo de forma
-protegida. La especificación no fija el contenedor ni la serialización de esa
-declaración: esta utilidad usa `ONCF-KEY-TRANSITION-V1`, LF y JSON canónico ONCF sin
-el campo `signature`, y debe coordinarse con el peer por el canal administrativo.
-No presupone un endpoint de transición estándar. Si se pierde o compromete una
-clave, detén envíos y revalida el dominio con cada administrador antes de confiar
-en el reemplazo. La configuración de secretos y ese proceso son administrativos.
+`org.oncf.KeyTool` generates key pairs offline. With arguments
+`<domain> <old-key-id> <new-key-id>` and `ONCF_PRIVATE_KEY`, it also generates a
+transition declaration signed by the old key. Run it from an IDE or using the
+compiled classpath. Its output contains the new secret; store it securely.
+The specification does not define the declaration's container or serialization.
+This utility uses `ONCF-KEY-TRANSITION-V1`, LF, and canonical ONCF JSON excluding
+the `signature` field. Coordinate this format with the peer through the
+administrative channel; it does not assume a standard transition endpoint.
+If a key is lost or compromised, stop sending and revalidate the domain with each
+administrator before trusting a replacement. Secret configuration and this
+revalidation process are administrative responsibilities.
 
-## Verificación
+## Verification
 
-`mvn verify` ejecuta pruebas de los fingerprints y de todas las firmas oficiales,
-los 16 escenarios de FEDERATION_SCENARIOS.json, secuencias, expiración, borrados,
-moderación, capacidades, lotes, autorización, IPs, nonces, respuestas firmadas,
-manipulaciones del transporte y cola saliente. El reloj se congela para las fixtures.
-`mvn fmt:format` aplica el formato Java y `mvn fmt:check` lo comprueba.
+`mvn verify` tests fingerprints and all official signatures, the sixteen scenarios
+in FEDERATION_SCENARIOS.json, sequences, expiry, deletions, moderation,
+capabilities, batches, authorization, IP restrictions, nonces, signed responses,
+transport tampering, and the outgoing queue. Fixture tests use a frozen clock.
+`mvn fmt:format` formats Java sources; `mvn fmt:check` checks their formatting.
 
-El JAR incluye la aplicación y sus dependencias. Esta implementación no es una
-certificación de interoperabilidad: debe contrastarse con un peer independiente
-antes de afirmar interoperabilidad en producción. Docker necesita validación en
-un host con Docker disponible. El script documental `node ../../scripts/verify-docs.mjs`
-es independiente de la suite Java; en este checkout falla por la ausencia previa
-del archivo histórico `versions/0.2.0/README.md` y su directorio.
+The JAR includes the application and its dependencies. This implementation is not
+an interoperability certification: test it against an independent peer before
+claiming production interoperability. Docker requires validation on a host with
+Docker available. The documentation checker,
+`node ../../scripts/verify-docs.mjs`, is independent of the Java suite. In this
+checkout, it fails because the historical `versions/0.2.0/README.md` file and its
+directory were already missing.
