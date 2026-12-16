@@ -383,6 +383,14 @@ changes only routing; discovery and Ed25519 verification remain real. These peer
 are maintained in the same repository and do not provide independent
 interoperability certification.
 
+Transport regressions additionally exercise a real local HTTP/TLS server through
+private test dependencies: malformed URLs are rejected before DNS, mixed public
+and private DNS answers never reach the dialer, DNS is pinned once per request,
+and redirects cannot replay a request to another destination. Tests verify TLS
+trust and hostname checks, proxy isolation, response limits, public-address
+failover and preservation of signed body bytes, escaped paths and the HTTP Host.
+Production `PublicHTTPS` exposes no resolver, dialer or trust-store overrides.
+
 Run `go vet ./...` and check `gofmt -l cmd oncf`. On a platform with a supported
 race detector and C compiler, also run `go test -race ./...`. CI at
 [../../.github/workflows/go.yml](../../.github/workflows/go.yml) checks Go 1.26 and

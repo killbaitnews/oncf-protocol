@@ -4,10 +4,12 @@ import (
 	"bytes"
 	"context"
 	"crypto/tls"
+	"crypto/x509"
 	"io"
 	"net"
 	"net/http"
 	"net/netip"
+	"regexp"
 	"strings"
 	"time"
 
@@ -53,6 +55,26 @@ type Transport interface {
 }
 type PublicHTTPS struct{}
 
+// Keep the full input guarded before it can reach net/http. This syntax gate
+// complements httpsURL's semantic checks and the public-address DNS policy; a
+// syntactically valid URL alone is never permission to connect to its host.
+var publicEndpointPattern = regexp.MustCompile(`(?i)^https://(?:[^\x00-\x20\x7f:/\\?#@\[\]]+|\[[0-9a-f:.]+\])(?::[0-9]{1,5})?(?:/[^\x00-\x20\x7f\\?#]*)?$`)
+
+// Dependencies stay private so callers cannot bypass the production resolver,
+// dialer or trust store. Tests can exercise the real HTTP/TLS client offline.
+type publicHTTPSClient struct {
+	lookupNetIP func(context.Context, string, string) ([]netip.Addr, error)
+	dialContext func(context.Context, string, string) (net.Conn, error)
+	rootCAs     *x509.CertPool
+}
+
+func newPublicHTTPSClient() publicHTTPSClient {
+	return publicHTTPSClient{
+		lookupNetIP: net.DefaultResolver.LookupNetIP,
+		dialContext: (&net.Dialer{Timeout: 10 * time.Second}).DialContext,
+	}
+}
+
 func validateCIDR(value string) {
 	if strings.Contains(value, "/") {
 		if _, err := netip.ParsePrefix(value); err != nil {
@@ -94,7 +116,14 @@ func publicAddress(value string) bool {
 
 // Exchange pins checked addresses while TLS authenticates the original hostname.
 func (PublicHTTPS) Exchange(ctx context.Context, method, address string, headers http.Header, body []byte) (response Response, err error) {
+	return newPublicHTTPSClient().exchange(ctx, method, address, headers, body)
+}
+
+func (clientConfig publicHTTPSClient) exchange(ctx context.Context, method, address string, headers http.Header, body []byte) (response Response, err error) {
 	defer recoverError(&err)
+	if !publicEndpointPattern.MatchString(address) {
+		return response, &ProtocolError{HTTP: 400, Code: "invalid_request"}
+	}
 	u := httpsURL(address, true)
 	host := u.Hostname()
 	if net.ParseIP(host) == nil {
@@ -105,7 +134,7 @@ func (PublicHTTPS) Exchange(ctx context.Context, method, address string, headers
 	}
 	ctx, cancel := context.WithTimeout(ctx, 25*time.Second)
 	defer cancel()
-	records, err := net.DefaultResolver.LookupNetIP(ctx, "ip", host)
+	records, err := clientConfig.lookupNetIP(ctx, "ip", host)
 	if err != nil {
 		return response, err
 	}
@@ -122,10 +151,13 @@ func (PublicHTTPS) Exchange(ctx context.Context, method, address string, headers
 		port = "443"
 	}
 	u.Host = net.JoinHostPort(host, port)
-	transport := &http.Transport{Proxy: nil, DisableCompression: true, DisableKeepAlives: true, TLSClientConfig: &tls.Config{ServerName: host, MinVersion: tls.VersionTLS12}, TLSHandshakeTimeout: 10 * time.Second, ResponseHeaderTimeout: 15 * time.Second, MaxResponseHeaderBytes: 16384, DialContext: func(ctx context.Context, network, _ string) (net.Conn, error) {
+	transport := &http.Transport{Proxy: nil, DisableCompression: true, DisableKeepAlives: true, TLSClientConfig: &tls.Config{ServerName: host, RootCAs: clientConfig.rootCAs, MinVersion: tls.VersionTLS12}, TLSHandshakeTimeout: 10 * time.Second, ResponseHeaderTimeout: 15 * time.Second, MaxResponseHeaderBytes: 16384, DialContext: func(ctx context.Context, network, authority string) (net.Conn, error) {
+		if network != "tcp" || authority != u.Host {
+			return nil, &ProtocolError{HTTP: 503, Code: "service_unavailable"}
+		}
 		var last error
 		for _, ip := range records {
-			connection, e := (&net.Dialer{Timeout: 10 * time.Second}).DialContext(ctx, network, net.JoinHostPort(ip.String(), port))
+			connection, e := clientConfig.dialContext(ctx, network, net.JoinHostPort(ip.String(), port))
 			if e == nil {
 				return connection, nil
 			}
