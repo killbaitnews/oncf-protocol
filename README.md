@@ -139,15 +139,15 @@ each in its own subdirectory.
 
 ## Protocol documents
 
-  Document              Purpose
-  --------------------- --------------------------------------
-  `SPECIFICATION.md`    Normative protocol specification
-  `CHANGELOG.md`        Version history
-  `CONFORMANCE.md`      Conformance levels and testing
-  `IMPLEMENTATION.md`   Implementation guidance and examples
-  `EXTENSIONS.md`       Extension mechanism
-  `OEP.md`              ONCF Enhancement Proposal process
-  `LICENSE`             Documentation licensing terms
+| Document | Purpose |
+| --- | --- |
+| [SPECIFICATION.md](SPECIFICATION.md) | Normative protocol specification |
+| [CHANGELOG.md](CHANGELOG.md) | Version history |
+| [CONFORMANCE.md](CONFORMANCE.md) | Conformance levels and testing |
+| [IMPLEMENTATION.md](IMPLEMENTATION.md) | Implementation guidance and examples |
+| [EXTENSIONS.md](EXTENSIONS.md) | Extension mechanism |
+| [OEP.md](OEP.md) | ONCF Enhancement Proposal process |
+| [LICENSE](LICENSE) | Documentation licensing terms |
 
 ## Versioning and compatibility
 
