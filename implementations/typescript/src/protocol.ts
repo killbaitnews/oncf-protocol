@@ -262,7 +262,12 @@ export function timestamp(value: string, seconds = false): [number, string] {
     new Date(time).toISOString().slice(0, 19) !== match[1]
   )
     throw new ProtocolError();
-  return [time / 1000, (match[2] ?? "").replace(/0+$/, "")];
+  const fraction = match[2] ?? "";
+  let end = fraction.length;
+  // An unanchored /0+$/ replacement retries at each zero when a long run
+  // ends in a nonzero digit. Scan the suffix once, preserving full precision.
+  while (end > 0 && fraction.charCodeAt(end - 1) === 48) end--;
+  return [time / 1000, fraction.slice(0, end)];
 }
 export function earlier(left: string, right: string): boolean {
   const [a, af] = timestamp(left),

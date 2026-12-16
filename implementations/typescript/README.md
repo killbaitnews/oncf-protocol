@@ -363,6 +363,11 @@ deletion/skip precedence, expiry, batches, signed errors, replay, source policy,
 key continuity, durable recovery, peer-wide cooldowns, native HTTP, and a complete
 signed two-node negotiation.
 
+Timestamp normalization removes trailing fractional zeros with a single reverse
+scan, preserving arbitrary decimal precision without a backtracking suffix regex.
+Regression tests cover exact ordering, seconds-only validation and million-digit
+adversarial fractions in a subprocess with a bounded timeout.
+
 Set `ONCF_TEST_PHP` to a PHP 8.6 executable with the PHP implementation's required
 extensions to enable bidirectional checks against `../php`. The test-only
 subprocess bridge retains real discovery and signature verification without adding
