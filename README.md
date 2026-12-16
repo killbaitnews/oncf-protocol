@@ -94,10 +94,20 @@ discovery or federation. Inclusion does not grant authorization to
 exchange comments. Federation still requires discovery through
 `.well-known/oncf.json` and bilateral authorization.
 
-The initial directory is intentionally empty.
+[Submit your website](https://github.com/rafapedroche/oncf-protocol/issues/new?template=directory-registration.yml)
+to request a listing, update or removal. The automation validates the public
+discovery document and HTTPS endpoints, verifies domain control using an
+issue-bound file, and prepares a draft pull request for manual maintainer review.
+See the [registration instructions](directory/README.md).
 
-A directory entry may include: - Domain. - Website name. - Public
-website URL. - Supported ONCF protocol version(s).
+<!-- ONCF-DIRECTORY:START -->
+
+| Website | Domain | ONCF versions | Discovery endpoint |
+| --- | --- | --- | --- |
+
+No websites have been listed yet.
+
+<!-- ONCF-DIRECTORY:END -->
 
 Directory inclusion is voluntary. A site may request inclusion or
 removal. Directory maintainers should verify domain control, the

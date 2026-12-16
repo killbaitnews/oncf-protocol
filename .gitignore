@@ -3,3 +3,4 @@
 *.log
 .env
 .idea/
+/scripts/**/__pycache__/

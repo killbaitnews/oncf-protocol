@@ -226,6 +226,16 @@ part of the comment. The `oncf_transport` and `oncf_clock` filters support contr
 integrations and deterministic tests. Custom production transports must preserve
 the protocol's HTTPS, public-address and signature requirements.
 
+## Participating websites directory
+
+The **General** tab includes **Submit to the ONCF directory**, opening the public
+GitHub registration form with your website name, saved federation domain and public
+URL prefilled. No private keys, WordPress credentials or GitHub credentials are
+included. The issue automation supplies a domain verification JSON file to publish
+through your hosting configuration. A maintainer must review and merge the
+resulting PR before the website is listed. See the
+[directory instructions](../../directory/README.md#wordpress).
+
 ## Verification
 
 Lint and package from this directory:

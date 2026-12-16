@@ -1,0 +1,41 @@
+name: Directory registration
+on:
+  issues:
+    types: [opened, edited, reopened, closed]
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: Directory registration issue number to verify again
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: directory-registration-${{ github.event.issue.number || inputs.issue_number }}
+  cancel-in-progress: false
+jobs:
+  register:
+    if: >-
+      github.event_name != 'issue_comment' ||
+      (!github.event.issue.pull_request && github.event.comment.body == '/oncf-directory verify')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      # Only trusted default-branch code runs with write permissions. Issue text
+      # is read as JSON data; it is never interpolated into shell commands.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python scripts/directory_registration.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

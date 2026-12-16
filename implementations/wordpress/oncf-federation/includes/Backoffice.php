@@ -34,7 +34,11 @@ final class Backoffice
         echo '</div>';
     }
     private function general(): void {
-        $s = Settings::get(); $this->begin('settings', 'general');
+        $s = Settings::get();
+        echo '<h2>Participating websites directory</h2><p>Request a voluntary public listing in the ONCF GitHub directory. The form opens with your website name and domain filled in. GitHub will provide a domain verification file; publication requires a maintainer to review and merge a pull request.</p>';
+        echo '<p><a class="button button-secondary" target="_blank" rel="noopener noreferrer" href="' . esc_url($this->directoryURL()) . '">Submit to the ONCF directory</a></p>';
+        echo '<p>Enable federation and make your discovery document publicly accessible before verification. Do not submit private keys or passwords. Directory inclusion does not authorize federation or certify protocol conformance.</p>';
+        $this->begin('settings', 'general');
         $this->checkbox('enabled', 'Enable federation', (bool) $s['enabled']);
         $this->input('domain', 'Federation domain (bound to the saved identity)', $s['domain'], 'text', true);
         $this->input('key_id', 'Active Ed25519 key ID', $s['key_id'], 'text', true);
@@ -59,6 +63,13 @@ final class Backoffice
         }
         echo '<p>Comments and deletions are mandatory. Opaque foreign author IDs do not define profile URLs, so author profile links are not offered. Media is displayed as explicit attachment links without automatic downloads.</p>';
         $this->finish('Save configuration');
+    }
+    public function directoryURL(): string {
+        $domain = Settings::get()['domain'];
+        $home = home_url('/');
+        $website = wp_parse_url($home, PHP_URL_HOST) === $domain && wp_parse_url($home, PHP_URL_SCHEME) === 'https' ? $home : 'https://' . $domain . '/';
+        return 'https://github.com/rafapedroche/oncf-protocol/issues/new?' . http_build_query(['template' => 'directory-registration.yml', 'website_name' => mb_substr(wp_specialchars_decode(wp_strip_all_tags(get_bloginfo('name')), ENT_QUOTES), 0, 120),
+            'domain' => $domain, 'website_url' => $website], '', '&', PHP_QUERY_RFC3986);
     }
     private function state(): object { return $this->plugin->engine()->store->transaction(static fn(object $state): object => Json::copy($state)); }
     private function peers(): void {

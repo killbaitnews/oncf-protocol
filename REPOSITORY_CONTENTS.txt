@@ -16,6 +16,10 @@ License URL: https://creativecommons.org/licenses/by/4.0/
 - TEST_VECTORS.json
 - FEDERATION_SCENARIOS.json
 - scripts/verify-docs.mjs
+- scripts/participant_directory.py (directory validation and README generation)
+- scripts/directory_registration.py (domain verification and registration PR automation)
+- scripts/tests/ (directory regression tests)
+- directory/ (participating website data and registration instructions)
 - implementations/ (one subdirectory per language)
 - implementations/java/ (Java 21 / Spring Boot implementation)
 - implementations/php/ (PHP 8.6 implementation)

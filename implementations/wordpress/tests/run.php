@@ -185,6 +185,17 @@ test('Backoffice renders all configuration tabs without exposing private keys', 
     $admin = new Backoffice(Plugin::instance()); $secret = state()->identity->secret;
     foreach (['general', 'peers', 'requests', 'queue', 'moderation', 'diagnostics'] as $tab) { $_GET['tab'] = $tab; ob_start(); $admin->render(); $html = ob_get_clean(); ok(str_contains($html, 'ONCF Federation') && !str_contains($html, $secret), 'Backoffice rendering or secret handling failed: ' . $tab); }
 });
+test('Directory button prefills only public website details in the GitHub form', static function (): void {
+    $admin = new Backoffice(Plugin::instance()); $oldName = get_option('blogname');
+    update_option('blogname', 'News & "Quotes" / Unicode 😀');
+    $url = $admin->directoryURL(); $parts = wp_parse_url($url); parse_str($parts['query'], $query);
+    eq($parts['scheme'], 'https'); eq($parts['host'], 'github.com'); eq($parts['path'], '/rafapedroche/oncf-protocol/issues/new');
+    eq($query, ['template' => 'directory-registration.yml', 'website_name' => 'News & "Quotes" / Unicode 😀', 'domain' => 'wordpress.example', 'website_url' => 'https://wordpress.example/']);
+    $_GET['tab'] = 'general'; ob_start(); $admin->render(); $html = ob_get_clean();
+    ok(str_contains($html, 'Submit to the ONCF directory') && str_contains($html, 'rel="noopener noreferrer"'), 'The safe directory button was not rendered.');
+    ok(!str_contains($url, state()->identity->secret), 'The directory URL contains a private key.');
+    update_option('blogname', $oldName);
+});
 test('Backoffice rejects visitors and invalid CSRF nonces', static function (): void {
     $handler = static fn(): Closure => static function (string $message, string $title, array $args): never { throw new RuntimeException($message, (int) ($args['response'] ?? 500)); };
     add_filter('wp_die_handler', $handler); $admin = new Backoffice(Plugin::instance());

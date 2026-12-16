@@ -1,0 +1,52 @@
+name: Participating website directory
+description: Request a verified website listing, update or removal.
+title: "[Directory] Website registration"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Register, update or remove a website in the voluntary ONCF directory.
+        All submitted information is public. Do not include private keys, passwords or private contact details.
+        After submission, the automation will provide an issue-bound domain verification file to publish over HTTPS.
+        Successful validation prepares a draft pull request. Publication requires manual maintainer review and merge.
+        Directory inclusion does not authorize federation or certify protocol conformance.
+  - type: dropdown
+    id: request_type
+    attributes:
+      label: Request type
+      options:
+        - Add or update website
+        - Remove website
+    validations:
+      required: true
+  - type: input
+    id: website_name
+    attributes:
+      label: Website name
+      description: Public name, up to 120 characters.
+      placeholder: Example News
+    validations:
+      required: true
+  - type: input
+    id: domain
+    attributes:
+      label: Domain
+      description: Exact federation domain from discovery. No scheme, path, port or trailing dot. Use ASCII/Punycode.
+      placeholder: news.example.com
+    validations:
+      required: true
+  - type: input
+    id: website_url
+    attributes:
+      label: Website URL
+      description: Public HTTPS website URL on the same domain, using the default HTTPS port.
+      placeholder: https://news.example.com/
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Consent
+      options:
+        - label: I control this domain and consent to publishing this website in the directory.
+          required: true
