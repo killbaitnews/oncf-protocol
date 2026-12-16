@@ -1,0 +1,76 @@
+name: WordPress plugin checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - php: "8.2"
+            wordpress: "6.6"
+            mysql: "8.0"
+          - php: "8.2"
+            wordpress: "latest"
+            mysql: "8.4"
+          - php: "8.3"
+            wordpress: "latest"
+            mysql: "8.4"
+          - php: "8.6"
+            wordpress: "latest"
+            mysql: "8.4"
+    services:
+      mysql:
+        image: mysql:${{ matrix.mysql }}
+        env:
+          MYSQL_ROOT_PASSWORD: oncf-test-only
+          MYSQL_ROOT_HOST: "%"
+          MYSQL_DATABASE: wordpress
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -poncf-test-only"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    defaults:
+      run:
+        working-directory: implementations/wordpress
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, intl, mbstring, mysqli, pdo_sqlite, sodium
+          tools: wp-cli
+          coverage: none
+      - run: find oncf-federation tests scripts -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: |
+          wp core download --version='${{ matrix.wordpress }}' --path="$RUNNER_TEMP/wordpress"
+          wp config create --path="$RUNNER_TEMP/wordpress" --dbname=wordpress --dbuser=root --dbpass=oncf-test-only --dbhost=127.0.0.1 --skip-check
+          wp config set WP_HOME https://wordpress.example --path="$RUNNER_TEMP/wordpress"
+          wp config set WP_SITEURL https://wordpress.example --path="$RUNNER_TEMP/wordpress"
+          wp config set DISABLE_WP_CRON true --raw --path="$RUNNER_TEMP/wordpress"
+      - run: ONCF_WP_ROOT="$RUNNER_TEMP/wordpress" ONCF_WP_TEST_ALLOW_INSTALL=1 ONCF_WP_TEST_REQUIRE_MYSQL=1 php tests/run.php
+      - run: php scripts/build.php
+      - run: ONCF_WP_ROOT="$RUNNER_TEMP/wordpress" ONCF_WP_TEST_ALLOW_INSTALL=1 ONCF_WP_TEST_REQUIRE_MYSQL=1 php tests/package.php
+      - name: Verify two WordPress nodes over signed HTTP
+        if: matrix.php == '8.2'
+        run: |
+          for node in a b; do
+            root="$RUNNER_TEMP/federation-$node"
+            wp core download --version='${{ matrix.wordpress }}' --path="$root"
+            wp config create --path="$root" --dbname="federation_$node" --dbuser=root --dbpass=oncf-test-only --dbhost=127.0.0.1 --skip-check
+            wp db create --path="$root"
+            wp config set WP_HOME "https://node-$node.example" --path="$root"
+            wp config set WP_SITEURL "https://node-$node.example" --path="$root"
+            wp config set DISABLE_WP_CRON true --raw --path="$root"
+            wp config set WP_DEBUG true --raw --path="$root"
+          done
+          ONCF_WP_NODE_A_ROOT="$RUNNER_TEMP/federation-a" \
+          ONCF_WP_NODE_B_ROOT="$RUNNER_TEMP/federation-b" \
+          ONCF_WP_TEST_ALLOW_INSTALL=1 php tests/federation.php
+      - uses: actions/upload-artifact@v4
+        if: matrix.php == '8.6'
+        with:
+          name: oncf-wordpress-plugin
+          path: implementations/wordpress/dist/oncf-federation.zip

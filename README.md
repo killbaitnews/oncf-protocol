@@ -119,6 +119,8 @@ This repository includes implementations of 1.0.0-draft.3:
   and `npm test` from `implementations/typescript`.
 - [Go 1.26+](implementations/go/README.md): run `go test ./...` and
   `go build -o bin/oncf ./cmd/oncf` from `implementations/go`.
+- [WordPress plugin](implementations/wordpress/README.md): run `php scripts/build.php`
+  from `implementations/wordpress` to create the installable plugin ZIP.
 
 Each implementation documents its configuration, bilateral setup, local integration
 API, deployment, and tests.

@@ -10,6 +10,7 @@ its source code, instructions, build tools, and tests.
 | Python 3.12+ | [python/](python/README.md) |
 | TypeScript / Node.js 24.14+ | [typescript/](typescript/README.md) |
 | Go 1.26+ | [go/](go/README.md) |
+| WordPress plugin / PHP 8.2+ | [wordpress/](wordpress/README.md) |
 
 Future implementations will follow the same structure, with one directory per language.
 Specifications and test vectors are shared from the repository
