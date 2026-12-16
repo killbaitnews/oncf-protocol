@@ -12,9 +12,39 @@ final class Settings
         return ['enabled' => false, 'domain' => $host, 'key_id' => 'wordpress-ed25519-1', 'secret' => '', 'public' => '',
             'automatic' => true, 'rate' => 600, 'contacts' => [], 'languages' => [str_replace('_', '-', get_bloginfo('language') ?: 'en')],
             'proxies' => [], 'keys' => [], 'capabilities' => (new Config())->capabilities,
-            'post_types' => ['post', 'page'], 'share_existing' => false, 'worker_batch' => 10];
+            'post_types' => ['post', 'page'], 'share_existing' => false, 'worker_batch' => 10,
+            'import_language_mode' => 'selected', 'import_languages' => [self::baseLanguage(get_bloginfo('language') ?: 'en')], 'import_unknown_language' => false];
     }
     public static function get(): array { return array_replace(self::defaults(), (array) get_option(self::OPTION, [])); }
+    public static function baseLanguage(string $tag): string {
+        $base = strtolower(explode('-', str_replace('_', '-', $tag))[0]);
+        // Private-use and unrecognized legacy prefixes have no selectable base language.
+        return preg_match('/\A[a-z]{2,8}\z/', $base) ? $base : 'und';
+    }
+    public static function acceptsImportedLanguage(string $tag): bool {
+        $s = self::get();
+        if ($s['import_language_mode'] === 'all') { return true; }
+        $base = self::baseLanguage($tag);
+        return $base === 'und' ? (bool) $s['import_unknown_language'] : in_array($base, $s['import_languages'], true);
+    }
+    public static function directoryLanguages(): string {
+        $s = self::get();
+        if ($s['import_language_mode'] === 'all') { return '*'; }
+        $codes = $s['import_languages'];
+        if ($s['import_unknown_language']) { $codes[] = 'und'; }
+        $codes = array_values(array_unique($codes)); sort($codes, SORT_STRING);
+        return implode(', ', $codes);
+    }
+    public static function importLanguageOptions(): array {
+        $codes = array_merge(['en'], self::get()['import_languages'], self::get()['languages'], \ResourceBundle::getLocales('') ?: []);
+        $options = [];
+        foreach ($codes as $tag) {
+            $base = self::baseLanguage($tag);
+            if ($base === 'und' || $base === 'root') { continue; }
+            $options[$base] = \Locale::getDisplayLanguage($base, 'en') . ' (' . $base . ')';
+        }
+        asort($options, SORT_NATURAL | SORT_FLAG_CASE); return $options;
+    }
     public static function requirements(): array {
         $errors = [];
         if (PHP_VERSION_ID < 80200 || PHP_INT_SIZE !== 8) { $errors[] = 'A 64-bit PHP 8.2 or newer runtime is required.'; }
@@ -53,6 +83,18 @@ final class Settings
         }
         foreach (['languages', 'proxies'] as $key) { foreach ($s[$key] as $value) { if (!is_string($value)) { throw new \RuntimeException($key . ' must contain strings.'); } } }
         if (!$s['languages']) { throw new \RuntimeException('At least one comment language is required.'); }
+        $s['import_language_mode'] = (string) ($input['import_language_mode'] ?? $old['import_language_mode']);
+        if (!in_array($s['import_language_mode'], ['all', 'selected'], true)) { throw new \RuntimeException('Choose all languages or selected languages for imported comments.'); }
+        $selected = $input['import_languages'] ?? [];
+        if (!is_array($selected)) { throw new \RuntimeException('Imported comment languages must be a list of base language codes.'); }
+        $s['import_languages'] = [];
+        foreach ($selected as $code) {
+            if (!is_string($code) || !preg_match('/\A[a-z]{2,8}\z/', $code) || $code === 'und') { throw new \RuntimeException('Select base languages without regional or script variants. Use the separate option for unknown languages.'); }
+            $s['import_languages'][] = $code;
+        }
+        $s['import_languages'] = array_values(array_unique($s['import_languages']));
+        $s['import_unknown_language'] = !empty($input['import_unknown_language']);
+        if ($s['import_language_mode'] === 'selected' && !$s['import_languages'] && !$s['import_unknown_language']) { throw new \RuntimeException('Select at least one imported comment language, allow unknown languages, or choose all languages.'); }
         $s['post_types'] = array_values(array_intersect(['post', 'page'], (array) ($input['post_types'] ?? [])));
         if (!$s['post_types']) { throw new \RuntimeException('Enable posts, pages, or both.'); }
         $caps = (new Config())->capabilities;

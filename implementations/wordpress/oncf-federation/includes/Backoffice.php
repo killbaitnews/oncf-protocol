@@ -35,7 +35,7 @@ final class Backoffice
     }
     private function general(): void {
         $s = Settings::get();
-        echo '<h2>Participating websites directory</h2><p>Request a voluntary public listing in the ONCF GitHub directory. The form opens with your website name and domain filled in. GitHub will provide a domain verification file; publication requires a maintainer to review and merge a pull request.</p>';
+        echo '<h2>Participating websites directory</h2><p>Request a voluntary public listing in the ONCF GitHub directory. The form opens with your website name, domain and saved imported-comment language selection filled in. Save language changes before opening the form. GitHub will provide a domain verification file; publication requires a maintainer to review and merge a pull request.</p>';
         echo '<p><a class="button button-secondary" target="_blank" rel="noopener noreferrer" href="' . esc_url($this->directoryURL()) . '">Submit to the ONCF directory</a></p>';
         echo '<p>Enable federation and make your discovery document publicly accessible before verification. Do not submit private keys or passwords. Directory inclusion does not authorize federation or certify protocol conformance.</p>';
         $this->begin('settings', 'general');
@@ -51,7 +51,14 @@ final class Backoffice
         $this->input('rate', 'Signed requests per sender domain per minute', (string) $s['rate'], 'number', true);
         $this->input('worker_batch', 'Maximum delivery attempts per worker pass (1–50)', (string) $s['worker_batch'], 'number', true);
         $this->area('contacts', 'Coordination email addresses (JSON string array, maximum five)', $s['contacts']);
-        $this->area('languages', 'Comment languages (JSON string array of BCP 47 tags)', $s['languages']);
+        $this->area('languages', 'Advertised comment languages and local default (JSON array; first language is the export default)', $s['languages']);
+        echo '<h2>Imported comment languages</h2><p>The initial selection uses the WordPress site language. Languages are grouped without regional or script variants: Spanish includes comments from Spain, Mexico and other Spanish-speaking regions.</p>';
+        echo '<p><label><input type="radio" name="import_language_mode" value="all" ' . checked($s['import_language_mode'], 'all', false) . '> All languages</label><br><label><input type="radio" name="import_language_mode" value="selected" ' . checked($s['import_language_mode'], 'selected', false) . '> Selected languages</label></p>';
+        echo '<p><label>Languages to display<br><select name="import_languages[]" multiple size="10" class="regular-text">';
+        foreach (Settings::importLanguageOptions() as $code => $label) { echo '<option value="' . esc_attr($code) . '" ' . selected(in_array($code, $s['import_languages'], true), true, false) . '>' . esc_html($label) . '</option>'; }
+        echo '</select></label></p>';
+        $this->checkbox('import_unknown_language', 'Include comments with an unknown or private-use language when selected languages are enabled', (bool) $s['import_unknown_language']);
+        echo '<p>All languages includes unknown languages. This filter controls local display only; protocol operations are still accepted and processed. Workers reconcile existing comments after changes. Locally moderated comments remain moderated. Content is not translated or detected automatically.</p>';
         $this->area('proxies', 'Trusted reverse proxy IPs or CIDRs (JSON string array)', $s['proxies']);
         echo '<h2>Content types</h2>';
         foreach (['post' => 'Posts', 'page' => 'Pages'] as $type => $label) { $this->checkbox('types[' . $type . ']', $label, in_array($type, $s['post_types'], true)); }
@@ -69,7 +76,7 @@ final class Backoffice
         $home = home_url('/');
         $website = wp_parse_url($home, PHP_URL_HOST) === $domain && wp_parse_url($home, PHP_URL_SCHEME) === 'https' ? $home : 'https://' . $domain . '/';
         return 'https://github.com/rafapedroche/oncf-protocol/issues/new?' . http_build_query(['template' => 'directory-registration.yml', 'website_name' => mb_substr(wp_specialchars_decode(wp_strip_all_tags(get_bloginfo('name')), ENT_QUOTES), 0, 120),
-            'domain' => $domain, 'website_url' => $website], '', '&', PHP_QUERY_RFC3986);
+            'domain' => $domain, 'website_url' => $website, 'supported_languages' => Settings::directoryLanguages()], '', '&', PHP_QUERY_RFC3986);
     }
     private function state(): object { return $this->plugin->engine()->store->transaction(static fn(object $state): object => Json::copy($state)); }
     private function peers(): void {
@@ -149,7 +156,8 @@ final class Backoffice
         if ($operation === 'settings') {
             $input['post_types'] = array_keys(array_filter((array) ($input['types'] ?? [])));
             $settings = Settings::parse($input); $candidate = new Application(Settings::config($settings)); $candidate->discovery->local();
-            update_option(Settings::OPTION, $settings, false); $this->plugin->resetEngine(); update_option('oncf_index_cursor', 0, false); return;
+            update_option(Settings::OPTION, $settings, false); $this->plugin->resetEngine(); update_option('oncf_index_cursor', 0, false);
+            update_option('oncf_projection_offset', 0, false); wp_schedule_single_event(time() + 1, 'oncf_worker'); return;
         }
         if (in_array($operation, ['run', 'index', 'backfill'], true)) {
             if ($operation === 'index') { update_option('oncf_index_cursor', 0, false); }

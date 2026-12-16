@@ -38,6 +38,13 @@ switch ($request['action']) {
         break;
     case 'edit': $result = wp_update_comment(wp_slash(['comment_ID' => $request['id'], 'comment_content' => $request['content']]), true); break;
     case 'votes': $result = update_comment_meta($request['id'], 'ONCF_upvotes', $request['value']); break;
+    case 'language': $result = update_comment_meta($request['id'], 'ONCF_language', $request['value']); break;
+    case 'import-policy':
+        $input = \ONCF\WordPress\Settings::get();
+        foreach (['contacts', 'languages', 'proxies', 'keys'] as $name) { $input[$name] = wp_json_encode($input[$name]); }
+        $input['operation'] = 'settings'; $input['types'] = array_fill_keys($input['post_types'], 1);
+        $input['import_language_mode'] = $request['mode']; $input['import_languages'] = $request['languages']; $input['import_unknown_language'] = $request['unknown'] ?? false;
+        (new \ONCF\WordPress\Backoffice($plugin))->execute($input); $result = true; break;
     case 'delete': $result = wp_delete_comment($request['id'], true); break;
     case 'trash': $result = wp_trash_comment($request['id']); break;
     case 'hold': $result = wp_set_comment_status($request['id'], 'hold'); break;

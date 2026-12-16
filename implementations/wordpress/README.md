@@ -85,6 +85,39 @@ nonnegative integer comment meta `ONCF_upvotes` and `ONCF_downvotes`; omitted to
 remain unknown. `ONCF_language` overrides the configured default for an origin
 comment. Only origin votes are transmitted, never a receiver's local votes.
 
+### Imported comment languages
+
+In **General → Imported comment languages**, choose **Selected languages** or
+**All languages**. New installations and existing settings without this option
+initially use the WordPress site's base language: `es_ES` selects **Spanish (es)**.
+Once saved, this selection remains explicit even if the WordPress language changes.
+
+The selector lists one entry per base language, without regional or script
+variants. Selecting `es` includes `es`, `es-ES`, `es-MX` and other Spanish tags;
+selecting `zh` likewise includes its script and regional variants. The filter uses
+the origin comment's `language` field, not the news URL or automatic detection.
+Content is not translated. Unknown (`und`) and private-use languages have a
+separate checkbox in selected mode, initially off. **All languages** includes them.
+
+This setting only controls the native WordPress projection. Signed creates,
+edits, votes and deletions still follow the normal protocol rules regardless of
+language. Excluded comments remain in protocol state without creating new native
+comments. Previously displayed imports are held, and become visible with the same
+native ID when selected again. Locally moderated/deleted imports remain suppressed.
+Workers reconcile changes in batches; saving resets the projection cursor and
+schedules a worker pass. Comments excluded by the current policy also render no
+content while reconciliation is pending.
+
+Visible replies to filtered or moderated parents appear as top-level comments;
+their origin reply IDs remain intact. Native threading is restored when the
+parent becomes visible again. Permanent deletes still clear payload and
+attribution, including for hidden imports, and changing the filter never restores
+deleted origin content. Local comment exports and advertised comment languages
+are independent of this display filter.
+
+The [language filter verification report](tests/LANGUAGE_FILTER.md) records the
+WordPress, federation and directory regression results.
+
 Existing approved comments are not automatically broadcast during initial setup.
 Enable **Include existing approved comments when outgoing federation is enabled**,
 or explicitly use **Diagnostics → Queue existing approved comments**. Work proceeds
@@ -229,8 +262,10 @@ the protocol's HTTPS, public-address and signature requirements.
 ## Participating websites directory
 
 The **General** tab includes **Submit to the ONCF directory**, opening the public
-GitHub registration form with your website name, saved federation domain and public
-URL prefilled. No private keys, WordPress credentials or GitHub credentials are
+GitHub registration form with your website name, saved federation domain, public
+URL and saved imported-comment language selection prefilled. A selected language
+uses its base code (`es`), unknown-language support adds `und`, and **All languages**
+sends `*`. Save language changes before opening the form. No private keys, WordPress credentials or GitHub credentials are
 included. The issue automation supplies a domain verification JSON file to publish
 through your hosting configuration. A maintainer must review and merge the
 resulting PR before the website is listed. See the

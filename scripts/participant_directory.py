@@ -19,7 +19,14 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSION = "1.0.0-draft.3"
 START = "<!-- ONCF-DIRECTORY:START -->"
 END = "<!-- ONCF-DIRECTORY:END -->"
-FIELDS = ("Request type", "Website name", "Domain", "Website URL", "Consent")
+FIELDS = (
+    "Request type",
+    "Website name",
+    "Domain",
+    "Website URL",
+    "Supported languages",
+    "Consent",
+)
 CAPABILITIES = (
     "supports_new_comments",
     "supports_deletions",
@@ -47,6 +54,7 @@ ENTRY_FIELDS = {
     "url",
     "discovery_url",
     "protocol_versions",
+    "supported_languages",
     "verified_at",
     "verification_issue",
 }
@@ -116,6 +124,30 @@ def plain_name(value: str) -> str:
     return value.strip()
 
 
+def validate_languages(codes: list) -> None:
+    require(
+        isinstance(codes, list)
+        and 0 < len(codes) <= 100
+        and all(
+            isinstance(code, str) and (code == "*" or re.fullmatch(r"[a-z]{2,8}", code))
+            for code in codes
+        )
+        and codes == sorted(set(codes))
+        and ("*" not in codes or codes == ["*"]),
+        "Supported languages must be unique base language codes such as es, en or und; use * alone for all languages, without regional or script variants.",
+    )
+
+
+def parse_languages(value: str) -> list[str]:
+    require(
+        isinstance(value, str) and len(value) <= 1000,
+        "Enter supported language codes separated by commas.",
+    )
+    codes = sorted({code.strip().lower() for code in value.split(",")})
+    validate_languages(codes)
+    return codes
+
+
 def parse_request(body: str) -> dict:
     require(
         isinstance(body, str) and len(body) <= 16000,
@@ -149,7 +181,13 @@ def parse_request(body: str) -> dict:
     url = values["Website URL"]
     host, _ = https_url(url)
     require(host == domain, "Website URL must use the exact federation domain.")
-    return {"action": action, "name": name, "domain": domain, "url": url}
+    return {
+        "action": action,
+        "name": name,
+        "domain": domain,
+        "url": url,
+        "supported_languages": parse_languages(values["Supported languages"]),
+    }
 
 
 def challenge(repository: str, issue: dict, request: dict) -> dict:
@@ -424,6 +462,7 @@ def verify_request(
         "url": request["url"],
         "discovery_url": discovery_url,
         "protocol_versions": versions,
+        "supported_languages": request["supported_languages"],
         "verified_at": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "verification_issue": "https://github.com/"
         + repository
@@ -468,6 +507,7 @@ def validate_directory(data: dict) -> None:
             and versions == sorted(set(versions)),
             "Directory versions must be unique and sorted.",
         )
+        validate_languages(entry["supported_languages"])
         timestamp(entry["verified_at"])
         require(
             isinstance(entry["verification_issue"], str)
@@ -517,8 +557,8 @@ def render(readme: str, data: dict) -> str:
     lines = [
         START,
         "",
-        "| Website | Domain | ONCF versions | Discovery endpoint |",
-        "| --- | --- | --- | --- |",
+        "| Website | Domain | ONCF versions | Supported languages | Discovery endpoint |",
+        "| --- | --- | --- | --- | --- |",
     ]
     for entry in data["websites"]:
         lines.append(
@@ -530,6 +570,12 @@ def render(readme: str, data: dict) -> str:
             + escape_markdown(entry["domain"])
             + " | "
             + ", ".join(entry["protocol_versions"])
+            + " | "
+            + (
+                "All languages (*)"
+                if entry["supported_languages"] == ["*"]
+                else ", ".join(entry["supported_languages"])
+            )
             + " | [Discovery JSON]("
             + entry["discovery_url"]
             + ") |"

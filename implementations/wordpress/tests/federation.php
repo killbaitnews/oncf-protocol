@@ -106,6 +106,18 @@ try {
     node('b', ['action' => 'approve', 'id' => $hold]);
     $republished = inspect('b', $b)['exports'][$hold]['id']; pump();
     check($republished !== $holdOrigin && remote(inspect('a', $a), $republished)['content'] === 'Moderated B', 'Reapproval uses a fresh origin ID and cannot resurrect the deleted stream.');
+    node('a', ['action' => 'import-policy', 'mode' => 'selected', 'languages' => ['es']]); pump();
+    check(remote(inspect('a', $a), $republished)['status'] === '0', 'Selecting Spanish hides an existing English projection without rejecting its stream.');
+    $spanish = node('b', ['action' => 'create', 'post' => $b, 'content' => 'Spanish language test']);
+    node('b', ['action' => 'language', 'id' => $spanish, 'value' => 'es-MX']); $spanishOrigin = inspect('b', $b)['exports'][$spanish]['id']; pump();
+    $spanishRemote = remote(inspect('a', $a), $spanishOrigin);
+    check($spanishRemote !== null && $spanishRemote['status'] === '1', 'A Spanish base-language selection displays an es-MX comment from B.');
+    node('b', ['action' => 'language', 'id' => $spanish, 'value' => 'en-GB']); pump();
+    check(remote(inspect('a', $a), $spanishOrigin)['id'] === $spanishRemote['id'] && remote(inspect('a', $a), $spanishOrigin)['status'] === '0', 'A signed language edit hides the same native comment without a duplicate.');
+    node('b', ['action' => 'delete', 'id' => $spanish]); pump();
+    check(remote(inspect('a', $a), $spanishOrigin)['payload'] === '' && inspect('a', $a)['streams'][$spanishOrigin]['deleted'] === true, 'Deleting a language-filtered comment still erases payload and permanently deletes its stream.');
+    node('a', ['action' => 'import-policy', 'mode' => 'all', 'languages' => []]); pump();
+    check(remote(inspect('a', $a), $republished)['status'] === '1' && remote(inspect('a', $a), $spanishOrigin)['content'] === 'Original comment deleted.', 'All languages restores eligible English content without resurrecting deleted comments.');
     $before = [inspect('a', $a), inspect('b', $b)]; $wireBefore = count(file($trace));
     foreach ([['a', $ra['id']], ['b', $rb['id']]] as [$name, $id]) { node($name, ['action' => 'capture', 'id' => $id]); }
     pump(5); $after = [inspect('a', $a), inspect('b', $b)];

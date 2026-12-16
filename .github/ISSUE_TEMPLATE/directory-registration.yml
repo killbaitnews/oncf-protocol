@@ -43,6 +43,14 @@ body:
       placeholder: https://news.example.com/
     validations:
       required: true
+  - type: input
+    id: supported_languages
+    attributes:
+      label: Supported languages
+      description: Comma-separated base language codes displayed by your integration, such as es, en. Use * alone for all languages, or und for unknown/private-use languages. Do not list regional or script variants.
+      placeholder: es, en
+    validations:
+      required: true
   - type: checkboxes
     id: consent
     attributes:

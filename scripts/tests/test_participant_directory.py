@@ -24,12 +24,14 @@ def form(
     name="Example News",
     domain="news.example.com",
     url="https://news.example.com/",
+    languages="en",
 ):
     values = [
         action,
         name,
         domain,
         url,
+        languages,
         "- [X] I control this domain and consent to publishing this website in the directory.",
     ]
     return "\n\n".join(
@@ -175,10 +177,57 @@ class FakeGitHub:
 
 
 class SubmissionTests(unittest.TestCase):
+    def test_supported_languages_are_normalized_and_all_has_a_single_marker(self):
+        self.assertEqual(
+            directory.parse_request(form(languages="es, EN, es"))[
+                "supported_languages"
+            ],
+            ["en", "es"],
+        )
+        self.assertEqual(
+            directory.parse_request(form(languages="*"))["supported_languages"], ["*"]
+        )
+        self.assertEqual(
+            directory.parse_request(form(languages="und"))["supported_languages"],
+            ["und"],
+        )
+
+    def test_supported_languages_reject_regions_scripts_empty_values_and_injection(
+        self,
+    ):
+        for value in [
+            "",
+            "es-ES",
+            "es_MX",
+            "zh-Hant",
+            "*, es",
+            "en,",
+            "<script>",
+            "en | bad",
+            "a",
+            "123",
+        ]:
+            with (
+                self.subTest(value=value),
+                self.assertRaises(directory.ValidationError),
+            ):
+                directory.parse_request(form(languages=value))
+
+    def test_language_changes_invalidate_the_domain_proof(self):
+        source = issue()
+        transport = Transport(source)
+        source["body"] = form(languages="es")
+        with self.assertRaises(directory.ValidationError):
+            directory.verify_request(
+                REPOSITORY, source, directory.parse_request(source["body"]), transport
+            )
+
     def test_valid_form_normalizes_domain_and_keeps_public_fields(self):
         request = directory.parse_request(form(domain="NEWS.EXAMPLE.COM"))
         self.assertEqual(request["domain"], "news.example.com")
-        self.assertEqual(set(request), {"action", "name", "domain", "url"})
+        self.assertEqual(
+            set(request), {"action", "name", "domain", "url", "supported_languages"}
+        )
 
     def test_duplicate_missing_or_injected_fields_are_rejected(self):
         for body in [
@@ -236,6 +285,7 @@ class SubmissionTests(unittest.TestCase):
             dict(request, action="Remove website"),
             dict(request, domain="other.example.com"),
             dict(request, url=request["url"] + "news"),
+            dict(request, supported_languages=["es"]),
         ]:
             self.assertNotEqual(
                 token, directory.challenge(REPOSITORY, original, candidate)["token"]
@@ -431,6 +481,37 @@ class HTTPTests(unittest.TestCase):
 
 
 class DirectoryTests(unittest.TestCase):
+    def test_language_column_displays_codes_and_all_languages_without_losing_discovery(
+        self,
+    ):
+        request = directory.parse_request(form())
+        for codes, expected in [(["en", "es"], "en, es"), (["*"], "All languages (*)")]:
+            entry = self.entry()
+            entry["supported_languages"] = codes
+            data = directory.update_directory(EMPTY, request, entry)
+            table = directory.render(README, data)
+            self.assertIn("| Supported languages | Discovery endpoint |", table)
+            self.assertIn(
+                "| "
+                + expected
+                + " | [Discovery JSON](https://news.example.com/.well-known/oncf.json)",
+                table,
+            )
+
+    def test_language_data_is_required_and_cannot_mix_wildcards_or_variants(self):
+        for codes in [[], ["*", "es"], ["es-ES"], ["es", "en"], ["es", "es"], "es"]:
+            entry = self.entry()
+            entry["supported_languages"] = codes
+            with (
+                self.subTest(codes=codes),
+                self.assertRaises(directory.ValidationError),
+            ):
+                directory.validate_directory({"schema_version": 1, "websites": [entry]})
+        entry = self.entry()
+        del entry["supported_languages"]
+        with self.assertRaises(directory.ValidationError):
+            directory.validate_directory({"schema_version": 1, "websites": [entry]})
+
     def entry(self):
         return directory.verify_request(
             REPOSITORY, issue(), directory.parse_request(form()), Transport()
@@ -482,6 +563,19 @@ class DirectoryTests(unittest.TestCase):
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_verified_request_carries_declared_language_codes_into_both_pr_files(self):
+        api = FakeGitHub()
+        api.issue["body"] = form(languages="es, en")
+        registration.process(api, 17, "issues", {}, Transport(api.issue))
+        generated = next(
+            json.loads(value) for value in api.blobs.values() if value.startswith("{")
+        )
+        self.assertEqual(generated["websites"][0]["supported_languages"], ["en", "es"])
+        generated_readme = next(
+            value for value in api.blobs.values() if value.startswith("Before")
+        )
+        self.assertIn("| en, es | [Discovery JSON]", generated_readme)
+
     def test_registration_form_does_not_depend_on_an_unchanged_issue_title(self):
         api = FakeGitHub()
         api.issue["title"] = "Please register Example News"

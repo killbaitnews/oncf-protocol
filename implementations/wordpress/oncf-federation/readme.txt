@@ -3,7 +3,7 @@ Contributors: oncfprotocol
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 Tags: comments, federation, interoperability, news
 
 Federate WordPress comments using ONCF 1.0.0-draft.3.
@@ -59,6 +59,13 @@ No. Keys, protocol history and comment mappings are retained. Operators must
 coordinate any intentional permanent retirement separately.
 
 == Changelog ==
+
+= 1.0.4 =
+Filter imported comment display by base language, initially using the WordPress
+site language, with an All languages option and optional unknown-language display.
+Keep signed protocol processing, deletion, local moderation and replay intact.
+Prefill directory registration with the saved base language codes, or * when all
+languages are selected, for publication in the directory's language column.
 
 = 1.0.3 =
 Add a backoffice link to the ONCF directory registration form with the public

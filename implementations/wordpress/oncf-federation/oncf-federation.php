@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ONCF Federation
  * Description: Federate comments on posts and pages using ONFC_news_url or their own permalink.
- * Version: 1.0.3
+ * Version: 1.0.4
  * Requires at least: 6.6
  * Requires PHP: 8.2
  * Author: Rafael Pastor

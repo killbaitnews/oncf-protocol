@@ -102,8 +102,8 @@ See the [registration instructions](directory/README.md).
 
 <!-- ONCF-DIRECTORY:START -->
 
-| Website | Domain | ONCF versions | Discovery endpoint |
-| --- | --- | --- | --- |
+| Website | Domain | ONCF versions | Supported languages | Discovery endpoint |
+| --- | --- | --- | --- | --- |
 
 No websites have been listed yet.
 

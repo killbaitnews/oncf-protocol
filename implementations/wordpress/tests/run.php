@@ -55,6 +55,138 @@ function remote(string $news, string $content = 'Remote plain text', ?string $re
     return Json::object(['protocol_version' => Config::VERSION, 'operation' => 'create', 'operation_id' => Validation::newUuid(), 'sequence' => 1, 'comment_id' => $id, 'comment' => $comment]);
 }
 function receive(object $operation, string $endpoint = 'federation'): object { global $peer; $result = $peer->client->send('wordpress.example', $endpoint, $operation); ok($result->http < 300, 'Peer delivery failed: ' . Json::encode($result->body)); return $result->body; }
+function importPolicy(string $mode, array $languages, bool $unknown, callable $action): void {
+    $previous = Settings::get(); $settings = $previous; $settings['import_language_mode'] = $mode; $settings['import_languages'] = $languages; $settings['import_unknown_language'] = $unknown;
+    update_option(Settings::OPTION, $settings, false);
+    try { $action(); } finally { update_option(Settings::OPTION, $previous, false); }
+}
+function settingsInput(): array {
+    $input = Settings::get(); foreach (['contacts', 'languages', 'proxies', 'keys'] as $name) { $input[$name] = wp_json_encode($input[$name]); }
+    return $input;
+}
+function contentUpdate(object $create, int $sequence, string $language, string $content): object {
+    return Json::object(['protocol_version' => Config::VERSION, 'operation' => 'update', 'operation_id' => Validation::newUuid(), 'comment_id' => $create->comment_id,
+        'sequence' => $sequence, 'update_type' => 'content', 'comment' => Json::object(['id' => $create->comment_id, 'content' => $content, 'language' => $language, 'updated_at' => gmdate('Y-m-d\TH:i:s\Z')])]);
+}
+
+test('Imported language defaults use the WordPress base language on new and upgraded settings', static function (): void {
+    $locale = static fn(): string => 'es_ES'; add_filter('locale', $locale);
+    $previous = get_option(Settings::OPTION);
+    try {
+        $defaults = Settings::defaults(); eq($defaults['import_language_mode'], 'selected'); eq($defaults['import_languages'], ['es']); eq($defaults['import_unknown_language'], false);
+        $legacy = $previous; unset($legacy['import_language_mode'], $legacy['import_languages'], $legacy['import_unknown_language']); update_option(Settings::OPTION, $legacy, false);
+        eq(Settings::get()['import_languages'], ['es']); ok(Settings::acceptsImportedLanguage('es-MX') && Settings::acceptsImportedLanguage('es-ES'), 'Spanish regional comments did not share the WordPress base-language default.');
+    } finally { remove_filter('locale', $locale); update_option(Settings::OPTION, $previous, false); }
+});
+
+test('Imported language matching groups regions and scripts and offers all languages', static function (): void {
+    importPolicy('selected', ['es', 'zh'], false, static function (): void {
+        foreach (['es', 'es-ES', 'es-MX', 'ES-ar', 'zh-Hans-CN', 'zh-Hant-TW'] as $language) { ok(Settings::acceptsImportedLanguage($language), 'A selected base language was excluded: ' . $language); }
+        foreach (['en', 'fr-FR', 'und', 'und-Latn', 'x-private'] as $language) { ok(!Settings::acceptsImportedLanguage($language), 'An unselected language was displayed: ' . $language); }
+        $options = Settings::importLanguageOptions(); ok(isset($options['es']) && isset($options['zh']), 'Base language choices are missing.');
+        foreach (array_keys($options) as $code) { ok(!str_contains($code, '-') && !str_contains($code, '_'), 'Regional variants appeared as separate choices.'); }
+    });
+    importPolicy('all', [], false, static function (): void { foreach (['en-US', 'es-MX', 'und', 'x-private'] as $language) { ok(Settings::acceptsImportedLanguage($language), 'All languages excluded a valid language.'); } });
+    importPolicy('selected', [], true, static function (): void { ok(Settings::acceptsImportedLanguage('und') && Settings::acceptsImportedLanguage('x-private') && !Settings::acceptsImportedLanguage('en'), 'Unknown-language selection is incorrect.'); });
+});
+
+test('Imported language settings validate base-only selection and preserve advertised languages', static function (): void {
+    $input = settingsInput(); $input['import_language_mode'] = 'selected'; $input['import_languages'] = ['es', 'es', 'en']; $input['import_unknown_language'] = false;
+    $parsed = Settings::parse($input); eq($parsed['import_languages'], ['es', 'en']); eq($parsed['languages'], Settings::get()['languages']);
+    foreach ([['mode' => 'invalid', 'codes' => ['es']], ['mode' => 'selected', 'codes' => []], ['mode' => 'selected', 'codes' => ['es-ES']], ['mode' => 'selected', 'codes' => ['und']], ['mode' => 'selected', 'codes' => 'es']] as $invalid) {
+        $candidate = $input; $candidate['import_language_mode'] = $invalid['mode']; $candidate['import_languages'] = $invalid['codes'];
+        try { Settings::parse($candidate); throw new LogicException('Invalid imported-language settings were accepted.'); } catch (RuntimeException) {}
+    }
+    $input['import_language_mode'] = 'all'; $input['import_languages'] = []; eq(Settings::parse($input)['import_language_mode'], 'all');
+    $input['import_language_mode'] = 'selected'; $input['import_unknown_language'] = true; eq(Settings::parse($input)['import_languages'], []);
+});
+
+test('Language filtering accepts signed operations without creating excluded native comments', static function () use ($plugin): void {
+    importPolicy('selected', ['es'], false, static function () use ($plugin): void {
+        $post = post('https://news.example/language-filter'); $exports = count(get_object_vars(state()->wp_exports ?? new stdClass()));
+        foreach (['en', 'es-ES', 'es-MX', 'und'] as $language) {
+            $op = remote('https://news.example/language-filter'); $op->comment->language = $language;
+            eq(receive($op)->code, 'success'); $plugin->bridge->project();
+            ok(isset(state()->comments->{$op->comment_id}), 'Filtering rejected the protocol comment.');
+            eq(imported($op->comment_id, $post) > 0, str_starts_with($language, 'es'));
+        }
+        eq(count(get_object_vars(state()->wp_exports ?? new stdClass())), $exports);
+    });
+});
+
+test('Filter changes hide and restore existing projections without duplicates or relays', static function () use ($plugin): void {
+    importPolicy('all', [], false, static function () use ($plugin): void {
+        $post = post('https://news.example/language-restore'); $op = remote('https://news.example/language-restore'); receive($op); $plugin->bridge->project(); $id = imported($op->comment_id, $post);
+        $outbox = count(get_object_vars(state()->outbox));
+        importPolicy('selected', ['es'], false, static function () use ($plugin, $op, $id): void {
+            eq($plugin->bridge->render('', get_comment($id)), ''); $plugin->bridge->project(); eq(get_comment($id)->comment_approved, '0');
+            receive(contentUpdate($op, 2, 'en-GB', 'Edited while hidden'), 'updates'); $plugin->bridge->project(); eq(get_comment($id)->comment_approved, '0');
+        });
+        $plugin->bridge->project(); eq(imported($op->comment_id, $post), $id); eq(get_comment($id)->comment_approved, '1'); eq(get_comment($id)->comment_content, 'Edited while hidden');
+        eq(count(get_object_vars(state()->outbox)), $outbox);
+    });
+});
+
+test('A remote language edit changes eligibility without losing its protocol stream', static function () use ($plugin): void {
+    importPolicy('selected', ['es'], false, static function () use ($plugin): void {
+        $post = post('https://news.example/language-edit'); $op = remote('https://news.example/language-edit'); receive($op); $plugin->bridge->project(); eq(imported($op->comment_id, $post), 0);
+        receive(contentUpdate($op, 2, 'es-MX', 'Spanish content'), 'updates'); $plugin->bridge->project(); $id = imported($op->comment_id, $post); ok($id > 0, 'An eligible edited stream did not project.'); eq(get_comment($id)->comment_approved, '1');
+        receive(contentUpdate($op, 3, 'en-US', 'English content'), 'updates'); $plugin->bridge->project(); eq(get_comment($id)->comment_approved, '0'); eq(state()->streams->{$op->comment_id}->watermark, 3);
+    });
+});
+
+test('Filtered streams and hidden native comments still process permanent deletions', static function () use ($plugin): void {
+    importPolicy('all', [], false, static function () use ($plugin): void {
+        $post = post('https://news.example/language-delete'); $old = remote('https://news.example/language-delete'); receive($old); $plugin->bridge->project(); $id = imported($old->comment_id, $post);
+        importPolicy('selected', ['es'], false, static function () use ($plugin, $old, $post, $id): void {
+            $fresh = remote('https://news.example/language-delete'); receive($fresh); $plugin->bridge->project(); eq(imported($fresh->comment_id, $post), 0);
+            foreach ([$old, $fresh] as $op) {
+                $delete = Json::object(['protocol_version' => Config::VERSION, 'operation' => 'delete', 'operation_id' => Validation::newUuid(), 'comment_id' => $op->comment_id, 'sequence' => 2]); receive($delete, 'deletions');
+                ok(state()->streams->{$op->comment_id}->deleted, 'Filtering interfered with a permanent deletion.');
+            }
+            $plugin->bridge->project(); eq(get_comment($id)->comment_content, 'Original comment deleted.'); eq(get_comment_meta($id, '_oncf_payload', true), '');
+        });
+        $plugin->bridge->project(); eq(get_comment($id)->comment_content, 'Original comment deleted.');
+    });
+});
+
+test('Visible replies under filtered parents remain visible and restore their native threading', static function () use ($plugin): void {
+    importPolicy('selected', ['es'], false, static function () use ($plugin): void {
+        $post = post('https://news.example/language-thread'); $parent = remote('https://news.example/language-thread'); receive($parent);
+        $reply = remote('https://news.example/language-thread', 'Spanish reply', $parent->comment_id); $reply->comment->language = 'es-ES'; receive($reply); $plugin->bridge->project();
+        $child = imported($reply->comment_id, $post); eq(imported($parent->comment_id, $post), 0); eq((int) get_comment($child)->comment_parent, 0); eq(get_comment($child)->comment_approved, '1');
+        importPolicy('all', [], false, static function () use ($plugin, $parent, $reply, $post, $child): void {
+            $plugin->bridge->project(); $nativeParent = imported($parent->comment_id, $post); ok($nativeParent > 0, 'Enabling all languages did not restore the parent.');
+            eq(imported($reply->comment_id, $post), $child); eq((int) get_comment($child)->comment_parent, $nativeParent);
+        });
+        $plugin->bridge->project(); eq((int) get_comment($child)->comment_parent, 0);
+    });
+});
+
+test('Language changes preserve local moderation and do not filter local exports', static function () use ($plugin): void {
+    importPolicy('all', [], false, static function () use ($plugin): void {
+        $post = post('https://news.example/language-moderation'); $op = remote('https://news.example/language-moderation'); receive($op); $plugin->bridge->project(); $id = imported($op->comment_id, $post);
+        wp_set_comment_status($id, 'spam');
+        $held = remote('https://news.example/language-moderation', 'Explicitly held after filtering'); receive($held); $plugin->bridge->project(); $heldId = imported($held->comment_id, $post);
+        importPolicy('selected', ['es'], false, static function () use ($plugin, $post, $id, $heldId): void {
+            $plugin->bridge->project(); eq(get_comment($id)->comment_approved, 'spam'); $local = local($post, 'Local English comment'); ok(isset(state()->wp_exports->{(string) $local}), 'The imported-language filter affected local exports.');
+            eq(get_comment($heldId)->comment_approved, '0'); $result = wp_update_comment(['comment_ID' => $heldId, 'comment_approved' => 0], true); ok(!is_wp_error($result) && $result !== false, 'The explicit local moderation edit failed.');
+        });
+        $plugin->bridge->project(); eq(get_comment($id)->comment_approved, 'spam'); eq(get_comment($heldId)->comment_approved, '0');
+    });
+});
+
+test('Backoffice saves language selection and schedules projection reconciliation', static function (): void {
+    $previous = Settings::get();
+    try {
+        $input = settingsInput(); $input['operation'] = 'settings'; $input['types'] = ['post' => 1, 'page' => 1]; $input['import_language_mode'] = 'selected'; $input['import_languages'] = ['es'];
+        update_option('oncf_projection_offset', 100, false); (new Backoffice(Plugin::instance()))->execute($input);
+        eq(Settings::get()['import_languages'], ['es']); eq((int) get_option('oncf_projection_offset'), 0); ok(wp_next_scheduled('oncf_worker') !== false, 'Saving did not schedule a worker.');
+        $_GET['tab'] = 'general'; ob_start(); (new Backoffice(Plugin::instance()))->render(); $html = ob_get_clean();
+        ok(str_contains($html, 'All languages') && str_contains($html, 'Selected languages') && str_contains($html, 'Spanish (es)'), 'The imported-language controls are missing.');
+        ok(!preg_match('/<option value="(?:es-|es_)/', $html), 'The UI exposes regional language variants.');
+    } finally { update_option(Settings::OPTION, $previous, false); Plugin::instance()->resetEngine(); }
+});
 
 test('Exact custom field and permalink fallback for posts and pages', static function () use ($plugin): void {
     $id = post(); eq($plugin->bridge->newsURL($id), Validation::newsUrl(get_permalink($id)));
@@ -190,11 +322,19 @@ test('Directory button prefills only public website details in the GitHub form',
     update_option('blogname', 'News & "Quotes" / Unicode 😀');
     $url = $admin->directoryURL(); $parts = wp_parse_url($url); parse_str($parts['query'], $query);
     eq($parts['scheme'], 'https'); eq($parts['host'], 'github.com'); eq($parts['path'], '/rafapedroche/oncf-protocol/issues/new');
-    eq($query, ['template' => 'directory-registration.yml', 'website_name' => 'News & "Quotes" / Unicode 😀', 'domain' => 'wordpress.example', 'website_url' => 'https://wordpress.example/']);
+    eq($query, ['template' => 'directory-registration.yml', 'website_name' => 'News & "Quotes" / Unicode 😀', 'domain' => 'wordpress.example', 'website_url' => 'https://wordpress.example/', 'supported_languages' => Settings::directoryLanguages()]);
     $_GET['tab'] = 'general'; ob_start(); $admin->render(); $html = ob_get_clean();
     ok(str_contains($html, 'Submit to the ONCF directory') && str_contains($html, 'rel="noopener noreferrer"'), 'The safe directory button was not rendered.');
     ok(!str_contains($url, state()->identity->secret), 'The directory URL contains a private key.');
     update_option('blogname', $oldName);
+});
+test('Directory submission sends the saved base languages or the all-languages marker', static function (): void {
+    foreach ([['selected', ['es'], false, 'es'], ['selected', ['es', 'en'], true, 'en, es, und'], ['selected', [], true, 'und'], ['all', ['es'], false, '*']] as [$mode, $codes, $unknown, $expected]) {
+        importPolicy($mode, $codes, $unknown, static function () use ($expected): void {
+            parse_str((string) wp_parse_url((new Backoffice(Plugin::instance()))->directoryURL(), PHP_URL_QUERY), $query);
+            eq($query['supported_languages'], $expected);
+        });
+    }
 });
 test('Backoffice rejects visitors and invalid CSRF nonces', static function (): void {
     $handler = static fn(): Closure => static function (string $message, string $title, array $args): never { throw new RuntimeException($message, (int) ($args['response'] ?? 500)); };

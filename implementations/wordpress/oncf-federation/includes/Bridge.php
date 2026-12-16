@@ -14,7 +14,13 @@ final class Bridge
     public function register(): void {
         add_action('wp_insert_comment', fn(int $id) => $this->captureSafe($id), 30);
         add_action('comment_post', fn(int $id) => $this->captureSafe($id), 30);
-        add_action('edit_comment', fn(int $id) => $this->captureSafe($id), 30);
+        add_action('edit_comment', function (int $id, array $data = []): void {
+            if ($this->syncing) { return; }
+            // wp_update_comment can explicitly retain a filtered hold without
+            // changing status. Keep that successful local moderation decision.
+            if (get_comment_meta($id, '_oncf_remote_id', true)) { $this->suppress($id, (string) ($data['comment_approved'] ?? get_comment($id)?->comment_approved) !== '1'); }
+            else { $this->captureSafe($id); }
+        }, 30, 2);
         add_action('transition_comment_status', function (string $new, string $old, \WP_Comment $comment): void {
             if ($this->syncing) { return; }
             if (get_comment_meta((int) $comment->comment_ID, '_oncf_remote_id', true)) { $this->suppress((int) $comment->comment_ID, $new !== 'approved'); }
@@ -200,7 +206,7 @@ final class Bridge
                 if (($state->streams->{$row->remote_id}->deleted ?? false)) { $this->tombstone((int) $row->comment_id); }
                 elseif (!(int) $row->suppressed && get_comment((int) $row->comment_id)) {
                     $post = get_post((int) $row->post_id); $matches = false;
-                    try { $matches = $post && $this->publicPost($post) && isset($state->comments->{$row->remote_id}) && $this->newsURL((int) $row->post_id) === Validation::newsUrl($state->comments->{$row->remote_id}->news_url); } catch (\Throwable) {}
+                    try { $matches = $post && $this->publicPost($post) && isset($state->comments->{$row->remote_id}) && Settings::acceptsImportedLanguage($state->comments->{$row->remote_id}->language) && $this->newsURL((int) $row->post_id) === Validation::newsUrl($state->comments->{$row->remote_id}->news_url); } catch (\Throwable) {}
                     if (!$matches) { wp_set_comment_status((int) $row->comment_id, 'hold'); }
                 }
             }
@@ -211,17 +217,25 @@ final class Bridge
         $table = $wpdb->prefix . 'oncf_projection'; $hash = hash('sha256', $id);
         $row = $wpdb->get_row($wpdb->prepare("SELECT * FROM $table WHERE remote_hash=%s AND post_id=%d", $hash, $postId));
         if ($row && (int) $row->suppressed) { return (int) $row->comment_id; }
+        if (!Settings::acceptsImportedLanguage($comment->language)) {
+            // The full stream remains in protocol state. Do not create native
+            // comments for excluded languages or erase a moderator's decision.
+            if ($row && ($native = get_comment((int) $row->comment_id)) && (string) $native->comment_approved === '1') { wp_set_comment_status((int) $row->comment_id, 'hold'); }
+            return $row ? (int) $row->comment_id : 0;
+        }
         $fingerprint = hash('sha256', Json::canonical($comment));
         $blocked = $state->blocks->{$comment->original_domain . '|' . $comment->author_id} ?? false;
-        if ($row && $row->fingerprint === $fingerprint && ($native = get_comment((int) $row->comment_id)) && (string) $native->comment_approved === ($blocked ? 'spam' : '1')) { return (int) $row->comment_id; }
         $this->projecting[$id . '|' . $postId] = true;
         $parent = 0;
         if (isset($comment->in_reply_to)) {
             $parentHash = hash('sha256', $comment->in_reply_to);
             $parent = (int) $wpdb->get_var($wpdb->prepare("SELECT comment_id FROM $table WHERE remote_hash=%s AND post_id=%d", $parentHash, $postId));
-            if (!$parent && !isset($this->projecting[$comment->in_reply_to . '|' . $postId]) && isset($state->comments->{$comment->in_reply_to})) { $parent = $this->projectOne($comment->in_reply_to, $state->comments->{$comment->in_reply_to}, $postId, $state); }
+            if (!isset($this->projecting[$comment->in_reply_to . '|' . $postId]) && isset($state->comments->{$comment->in_reply_to})) { $parent = $this->projectOne($comment->in_reply_to, $state->comments->{$comment->in_reply_to}, $postId, $state); }
             if (!$parent && ($state->streams->{$comment->in_reply_to}->deleted ?? false)) { $parent = $this->placeholder($comment->in_reply_to, $postId); }
+            $parentComment = $state->comments->{$comment->in_reply_to} ?? null;
+            if (($parentComment && !Settings::acceptsImportedLanguage($parentComment->language)) || ($parent && (string) get_comment($parent)?->comment_approved !== '1')) { $parent = 0; }
         }
+        if ($row && $row->fingerprint === $fingerprint && ($native = get_comment((int) $row->comment_id)) && (string) $native->comment_approved === ($blocked ? 'spam' : '1') && (int) $native->comment_parent === $parent) { return (int) $row->comment_id; }
         $blocked = $state->blocks->{$comment->original_domain . '|' . $comment->author_id} ?? false;
         $agent = 'ONCF/' . $hash;
         $existing = $row ? (int) $row->comment_id : (int) $wpdb->get_var($wpdb->prepare("SELECT comment_ID FROM {$wpdb->comments} WHERE comment_post_ID=%d AND comment_agent=%s ORDER BY comment_ID LIMIT 1", $postId, $agent));
@@ -274,6 +288,7 @@ final class Bridge
         $id = (int) $comment->comment_ID;
         if (get_comment_meta($id, '_oncf_tombstone', true)) { return '<em>Original comment deleted.</em>'; }
         try { $payload = Json::parse((string) get_comment_meta($id, '_oncf_payload', true)); } catch (\Throwable) { return esc_html($comment->comment_content); }
+        if (!Settings::acceptsImportedLanguage($payload->language)) { return ''; }
         $html = nl2br(esc_html($payload->content));
         $links = $this->plugin->engine()->store->transaction(static fn(object $state): object => Json::copy(Store::entry($state, 'peers', $payload->original_domain)->links ?? new \stdClass()));
         $items = [esc_html('Originally published by ' . $payload->author_name . ' on ' . $payload->original_domain)];

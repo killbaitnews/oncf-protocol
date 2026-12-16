@@ -10,7 +10,10 @@ and pull requests are public. Never submit private keys or credentials.
 1. Open [Submit your website](https://github.com/rafapedroche/oncf-protocol/issues/new?template=directory-registration.yml).
    A GitHub account is required. Select **Add or update website** or **Remove
    website**, enter the public website name, exact federation domain and HTTPS
-   website URL, and confirm domain control and publication consent.
+   website URL and **Supported languages**, and confirm domain control and publication consent.
+   Enter comma-separated base language codes such as `es, en`, or `*` alone for
+   **All languages**. Use `und` for unknown/private-use languages. Do not list
+   regional or script variants: `es` covers both Spain and Mexico.
 2. Read the automation's **Domain verification** comment on the issue. Publish
    its exact JSON at
    `https://YOUR-DOMAIN/.well-known/oncf-directory-verification.json`.
@@ -32,7 +35,7 @@ and pull requests are public. Never submit private keys or credentials.
 
 Verification is bound to the repository, immutable issue ID, issue creator and
 the complete request. It cannot be reused for a different issue, domain, name,
-URL or request type. The token is public proof, not a password. Do not copy a
+URL, supported-language selection or request type. The token is public proof, not a password. Do not copy a
 verification file from another applicant or another issue.
 
 Updates replace the entry for that exact domain. Invalid or closed requests close
@@ -51,7 +54,10 @@ prepare a separate manual PR; the automated path does not bypass domain proof.
 
 Open **ONCF Federation → General → Participating websites directory** and select
 **Submit to the ONCF directory**. The GitHub form opens with the saved federation
-domain, public website URL and site name prefilled. The plugin sends no private
+domain, public website URL, site name and saved imported-comment language filter prefilled.
+Selected languages are sent as base codes, for example `es` or `en, es`; enabling
+unknown languages adds `und`, and **All languages** sends `*`. Save settings before
+opening the form. The plugin sends no private
 keys, passwords or WordPress login credentials and stores no GitHub credentials.
 Opening the form does not submit it.
 
@@ -118,9 +124,16 @@ The verification timestamp and source issue remain in the JSON record for review
 ## Data and development
 
 `websites.json` is the canonical source. Each entry contains `domain`, `name`,
-`url`, `discovery_url`, `protocol_versions`, `verified_at` and `verification_issue`.
+`url`, `discovery_url`, `protocol_versions`, `supported_languages`, `verified_at` and `verification_issue`.
 Entries are unique and sorted by domain. The README table includes a clickable
 **Discovery endpoint** column pointing to the canonical discovery JSON URL.
+The **Supported languages** column displays the declared base language codes or
+**All languages (\*)**. Languages describe the integration's configured public
+comment display; they are supplied by the domain owner, bound to domain proof,
+and reviewed manually. They are not inferred from the website URL or discovery,
+and do not change the protocol's advisory `supported_comment_languages` field or
+allow a receiver to reject a signed operation solely because of its language.
+Changing supported languages requires an updated directory request and proof.
 
 The table is generated only between `ONCF-DIRECTORY` markers in the root README:
 

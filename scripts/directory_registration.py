@@ -269,6 +269,7 @@ def process(
             "Website name",
             "Domain",
             "Website URL",
+            "Supported languages",
             "Consent",
         )
     )
