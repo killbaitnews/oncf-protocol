@@ -194,6 +194,19 @@ routine automatically destroys permanent ONCF state.
 Backups, caches and other plugins' audit histories require their own retention
 policy; logical deletion cannot remove copies held by those systems.
 
+## Privacy and comment-sharing notices
+
+As a recommended practice, show a clear notice near the comment form explaining
+that comments may be shared with other websites or networks. The notice may link
+to a page listing the websites with which this platform may share comments.
+
+Operators may choose to implement a per-comment opt-in checkbox or a sharing
+preference in the user's profile. The platform decides how to present these
+choices and honor them in its own integration. Notices, recipient-list pages and
+user preference mechanisms are outside the ONCF protocol; they do not replace
+bilateral peer authorization. See the repository's
+[privacy recommendations](../../README.md#privacy-and-comment-sharing-notices).
+
 ## Public routing and scheduling
 
 Route these domain-root paths to the WordPress front controller:

@@ -63,6 +63,22 @@ a technical dependency for federation.
 6.  Each platform remains responsible for its own content presentation,
     moderation, privacy, and operations.
 
+## Privacy and comment-sharing notices
+
+As a recommended practice, platforms should place a clear notice near their
+comment form explaining that comments may be shared with other websites or
+networks. The notice may link to a page listing the websites with which comments
+may be shared, helping users understand the possible audience before posting.
+
+Platforms may also choose to offer an opt-in control when a user submits a
+comment, or a sharing preference in the user's profile. Each platform decides
+which approach to use and how to implement and honor those preferences.
+
+These are platform-level recommendations outside the ONCF protocol. ONCF does
+not prescribe notice wording, recipient-list pages, user-interface controls or
+consent-management mechanisms. They do not replace the bilateral authorization
+and authentication required for federation.
+
 ## Federation setup and per-peer rules
 
 Administrators agree link-display rules separately for each bilateral
