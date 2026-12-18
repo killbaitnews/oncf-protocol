@@ -167,13 +167,11 @@ def create_pull(
             "parents": [head],
         },
     )["sha"]
-    # Re-read current issue immediately before any branch write. Never publish
-    # validation results for an edited or closed request.
+    # Re-read the form immediately before any branch write. GitHub also updates
+    # updated_at for comments and other activity unrelated to domain consent.
     current = api.call("GET", f"/issues/{number}")
     require(
-        current["state"] == "open"
-        and current["body"] == issue["body"]
-        and current["updated_at"] == issue["updated_at"],
+        current["state"] == "open" and current["body"] == issue["body"],
         "The issue changed during validation. Retry using the current form.",
     )
     try:
@@ -292,8 +290,7 @@ def process(
         request = parse_request(issue["body"])
         instructions_body = instructions(api.repository, issue, request)
         api.comment(number, instructions_body + "Validation is running.\n")
-        # Comments update issue.updated_at on GitHub. Capture the authoritative
-        # version after our own comment, while still comparing the form body.
+        # Check that the request is still open and unchanged before HTTPS validation.
         current = api.call("GET", f"/issues/{number}")
         require(
             current["state"] == "open" and current["body"] == issue["body"],

@@ -116,6 +116,7 @@ class FakeGitHub:
         self.permission = "read"
         self.fail_pr = False
         self.change_during_read = False
+        self.touch_during_read = False
 
     def call(self, method, path, data=None):
         self.calls.append((method, path, copy.deepcopy(data)))
@@ -165,14 +166,15 @@ class FakeGitHub:
     def read(self, path, ref):
         if self.change_during_read:
             self.issue["body"] = form(name="Changed during validation")
+        if self.touch_during_read:
+            self.issue["updated_at"] = "2026-12-16T12:00:59Z"
         return (
             json.dumps(self.data) if path == "directory/websites.json" else self.readme
         )
 
     def comment(self, number, body):
         self.comments.append(body)
-        # GitHub comments can advance the issue's updated_at independently of
-        # form edits. The runner must snapshot again after its own comment.
+        # GitHub comments can advance updated_at independently of form edits.
         self.issue["updated_at"] = f"2026-12-16T12:00:{len(self.comments):02d}Z"
 
 
@@ -693,6 +695,15 @@ class WorkflowTests(unittest.TestCase):
                 for method, path, _ in api.calls
             )
         )
+
+    def test_unrelated_issue_activity_during_validation_keeps_the_proposal(self):
+        api = FakeGitHub()
+        api.touch_during_read = True
+        result = registration.process(api, 17, "issues", {}, Transport())
+
+        self.assertIn("manual review", result)
+        self.assertEqual(api.pull["state"], "open")
+        self.assertTrue(api.pull["draft"])
 
     def test_issue_edits_during_validation_prevent_branch_write(self):
         api = FakeGitHub()
