@@ -1,4 +1,20 @@
 {
   "schema_version": 1,
-  "websites": []
+  "websites": [
+    {
+      "domain": "killbait.com",
+      "name": "KillBait News",
+      "url": "https://killbait.com",
+      "discovery_url": "https://killbait.com/.well-known/oncf.json",
+      "protocol_versions": [
+        "1.0.0-draft.3"
+      ],
+      "supported_languages": [
+        "en",
+        "es"
+      ],
+      "verified_at": "2026-12-18T11:20:32Z",
+      "verification_issue": "https://github.com/rafapedroche/oncf-protocol/issues/4"
+    }
+  ]
 }
