@@ -1,0 +1,46 @@
+:root {
+  color-scheme: light;
+  font: 16px/1.5 system-ui, sans-serif;
+  color: #17241f;
+  background: #f3f5ef;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+main { max-width: 77rem; margin: auto; padding: 3.5rem 1.5rem 2rem; }
+header { border-bottom: 1px solid #aebcb1; padding-bottom: 1.25rem; margin-bottom: 1.5rem; }
+header p { max-width: 42rem; margin-bottom: 0; }
+h1 { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.1; letter-spacing: -.045em; margin: .55rem 0 0; }
+h2 { font-size: 1.15rem; margin: 0 0 .65rem; }
+h3 { font-size: 1rem; margin: 0; }
+a { color: #1b6048; text-underline-offset: .2em; }
+
+.workspace { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.5rem; align-items: start; }
+form, .results { background: #fff; padding: 1.25rem; border: 1px solid #c8d2c9; border-radius: .65rem; }
+label { display: block; font-weight: 650; margin-bottom: .35rem; }
+select, textarea, input, button { font: inherit; border-radius: .35rem; }
+select, textarea, input { width: 100%; padding: .6rem .7rem; background: #fff; color: inherit; border: 1px solid #84968a; }
+select, textarea { margin-bottom: .9rem; }
+textarea { display: block; min-height: 21rem; resize: vertical; font: .85rem/1.55 ui-monospace, Consolas, monospace; }
+.actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.actions input { flex: 1 1 14rem; }
+button { padding: .6rem 1rem; color: white; background: #1c5944; border: 1px solid #1c5944; font-weight: 650; cursor: pointer; }
+button:hover { background: #123e2f; }
+:focus-visible { outline: 3px solid #2b7557; outline-offset: 3px; }
+.hint { font-size: .875rem; color: #46564d; margin: .3rem 0 .65rem; }
+
+#status { margin: 0; overflow-wrap: anywhere; }
+article { border-top: 1px solid #c8d2c9; margin-top: 1rem; padding-top: 1rem; }
+article p { margin: .35rem 0; overflow-wrap: anywhere; }
+.pass { color: #1b6048; }
+.fail { color: #963326; }
+summary { cursor: pointer; font-size: .875rem; margin-top: .65rem; }
+pre { background: #f3f5ef; padding: .55rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+footer { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: 1.25rem; font-size: .9rem; }
+
+@media (max-width: 47rem) {
+  main { padding: 1.75rem 1rem; }
+  .workspace { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  textarea { min-height: 15rem; }
+}

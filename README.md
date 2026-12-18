@@ -132,6 +132,10 @@ certification.
 
 ## Implementations
 
+The [ONCF sandbox](sandbox/README.md) replays signed test exchanges in a
+browser and checks captures from your implementation. It also provides a
+temporary reference peer for live interoperability tests.
+
 This repository includes implementations of 1.0.0-draft.3:
 
 - [Java 21 / Spring Boot](implementations/java/README.md): build with `./mvnw verify`
