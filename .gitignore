@@ -4,3 +4,4 @@
 .env
 .idea/
 /scripts/**/__pycache__/
+/sandbox/dist/

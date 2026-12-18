@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>ONCF protocol sandbox</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="https://github.com/rafapedroche/oncf-protocol">Open News Comment Federation</a>
+      <h1>ONCF protocol sandbox</h1>
+      <p>Replay a signed example or check a capture from your implementation. Verification runs in your browser and pasted data is discarded when you reload.</p>
+    </header>
+    <div class="workspace">
+      <form id="exchange-form">
+        <label for="scenario">Example exchange</label>
+        <select id="scenario">
+          <option value="">Custom capture</option>
+        </select>
+        <label for="exchange">Exchange JSON</label>
+        <p id="format-help" class="hint">Use the example format with trusted public keys, the exact body in <code>body_utf8</code> and the original ONCF headers. Omit <code>response</code> to check only a request.</p>
+        <textarea id="exchange" aria-describedby="format-help" spellcheck="false" autocapitalize="off" autocomplete="off" required></textarea>
+        <label for="clock">Verification time (UTC)</label>
+        <div class="actions">
+          <input id="clock" type="text" aria-describedby="clock-help" placeholder="Use current time" autocomplete="off">
+          <button type="submit">Verify exchange</button>
+        </div>
+        <p id="clock-help" class="hint">Leave blank for the current time. Examples use their recorded response timestamp.</p>
+      </form>
+      <section class="results" aria-labelledby="results-heading">
+        <h2 id="results-heading">Verification result</h2>
+        <p id="status" role="status">Choose an example or paste a capture.</p>
+        <div id="checks"></div>
+      </section>
+    </div>
+    <footer>
+      <a href="https://github.com/rafapedroche/oncf-protocol/blob/main/sandbox/README.md#live-federation">Run a live test peer</a>
+      <a href="./TEST_VECTORS.json">Download test vectors</a>
+      <a href="https://github.com/rafapedroche/oncf-protocol/blob/main/SPECIFICATION.md#17-request-authentication-and-signatures">Signature specification</a>
+    </footer>
+  </main>
+</body>
+</html>
