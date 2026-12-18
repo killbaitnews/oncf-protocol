@@ -12,6 +12,7 @@ import json
 import re
 import socket
 import ssl
+from contextlib import closing
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -212,14 +213,18 @@ def challenge(repository: str, issue: dict, request: dict) -> dict:
     }
 
 
-def timestamp(value: str) -> None:
+def timestamp(value: str, *, allow_fraction: bool = False) -> None:
+    pattern = r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"
+    if allow_fraction:
+        pattern += r"(?:\.[0-9]+)?"
     require(
-        isinstance(value, str)
-        and re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", value) is not None,
+        isinstance(value, str) and re.fullmatch(pattern + "Z", value) is not None,
         "Invalid UTC timestamp.",
     )
     try:
-        dt.datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ")
+        # Validate the calendar and clock without imposing Python's microsecond limit
+        # on discovery timestamps. Verification records still require whole seconds.
+        dt.datetime.strptime(value[:19] + "Z", "%Y-%m-%dT%H:%M:%SZ")
     except ValueError as error:
         raise ValidationError("Invalid UTC timestamp.") from error
 
@@ -265,7 +270,7 @@ def validate_discovery(document: dict, domain: str) -> list[str]:
         and VERSION in versions,
         "Discovery must advertise the supported ONCF version " + VERSION + ".",
     )
-    timestamp(document.get("updated_at"))
+    timestamp(document.get("updated_at"), allow_fraction=True)
     capabilities = document.get("capabilities")
     require(
         isinstance(capabilities, dict)
@@ -321,7 +326,7 @@ def validate_discovery(document: dict, domain: str) -> list[str]:
             and base64.urlsafe_b64encode(decoded).decode().rstrip("=") == encoded,
             "Noncanonical Ed25519 public key.",
         )
-        timestamp(key.get("created_at"))
+        timestamp(key.get("created_at"), allow_fraction=True)
     require(
         any(key["status"] == "active" for key in keys),
         "At least one active signing key is required for directory inclusion.",
@@ -386,7 +391,7 @@ class PublicHTTPS:
                 and all(public_address(address) for address in addresses),
                 "The domain must resolve exclusively to public Internet addresses.",
             )
-            with PinnedHTTPS(host, addresses[0]) as connection:
+            with closing(PinnedHTTPS(host, addresses[0])) as connection:
                 connection.request(
                     "GET",
                     path,

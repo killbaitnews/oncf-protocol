@@ -333,6 +333,21 @@ class SubmissionTests(unittest.TestCase):
         )
         self.assertEqual(len(transport.urls), 1)
 
+    def test_discovery_accepts_fractional_utc_timestamps(self):
+        discovery = document()
+        discovery["updated_at"] = "2026-12-18T10:47:10.299487644Z"
+        discovery["public_keys"][0]["created_at"] = "2026-12-18T08:40:00.064895361Z"
+        self.assertEqual(
+            directory.validate_discovery(discovery, "news.example.com"),
+            [directory.VERSION],
+        )
+        with self.assertRaises(directory.ValidationError):
+            directory.timestamp(discovery["updated_at"])
+        for invalid in ("2026-02-29T10:47:10.1Z", "2026-12-18T10:47:10.1+00:00"):
+            discovery["updated_at"] = invalid
+            with self.subTest(value=invalid), self.assertRaises(directory.ValidationError):
+                directory.validate_discovery(discovery, "news.example.com")
+
     def test_invalid_discovery_fields_are_rejected(self):
         mutations = [
             lambda d: d.update(domain="other.example.com"),
@@ -414,7 +429,7 @@ class HTTPTests(unittest.TestCase):
         for address in ["8.8.8.8", "2606:4700:4700::1111"]:
             self.assertTrue(directory.public_address(address))
 
-    @patch.object(directory, "PinnedHTTPS")
+    @patch.object(directory, "PinnedHTTPS", autospec=True)
     @patch.object(directory.socket, "getaddrinfo")
     def test_mixed_public_private_dns_fails_before_connect(self, resolve, connection):
         resolve.return_value = [
@@ -425,13 +440,13 @@ class HTTPTests(unittest.TestCase):
             directory.PublicHTTPS().get("https://news.example.com/")
         connection.assert_not_called()
 
-    @patch.object(directory, "PinnedHTTPS")
+    @patch.object(directory, "PinnedHTTPS", autospec=True)
     @patch.object(directory.socket, "getaddrinfo")
     def test_public_dns_is_pinned_and_request_has_no_secrets(self, resolve, connection):
         resolve.return_value = [
             (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("8.8.8.8", 443))
         ]
-        instance = connection.return_value.__enter__.return_value
+        instance = connection.return_value
         response = instance.getresponse.return_value
         response.status = 200
         response.getheader.side_effect = lambda name, default="": {
@@ -449,16 +464,15 @@ class HTTPTests(unittest.TestCase):
         method, path = instance.request.call_args.args
         self.assertEqual((method, path), ("GET", "/.well-known/oncf.json"))
         self.assertNotIn("Authorization", instance.request.call_args.kwargs["headers"])
+        instance.close.assert_called_once_with()
 
-    @patch.object(directory, "PinnedHTTPS")
+    @patch.object(directory, "PinnedHTTPS", autospec=True)
     @patch.object(directory.socket, "getaddrinfo")
     def test_redirects_content_types_compression_and_limits(self, resolve, connection):
         resolve.return_value = [
             (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("8.8.8.8", 443))
         ]
-        response = (
-            connection.return_value.__enter__.return_value.getresponse.return_value
-        )
+        response = connection.return_value.getresponse.return_value
         for status, content_type, encoding, raw in [
             (302, "application/json", "identity", b"{}"),
             (200, "text/html", "identity", b"{}"),
@@ -478,6 +492,7 @@ class HTTPTests(unittest.TestCase):
                 self.assertRaises(directory.ValidationError),
             ):
                 directory.PublicHTTPS().json("https://news.example.com/", 100)
+        self.assertEqual(connection.return_value.close.call_count, 4)
 
 
 class DirectoryTests(unittest.TestCase):
