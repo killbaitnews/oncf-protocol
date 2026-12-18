@@ -120,8 +120,7 @@ See the [registration instructions](directory/README.md).
 
 | Website | Domain | ONCF versions | Supported languages | Discovery endpoint |
 | --- | --- | --- | --- | --- |
-
-No websites have been listed yet.
+| [KillBait News](https://killbait.com) | killbait\.com | 1.0.0-draft.3 | en, es | [Discovery JSON](https://killbait.com/.well-known/oncf.json) |
 
 <!-- ONCF-DIRECTORY:END -->
 
