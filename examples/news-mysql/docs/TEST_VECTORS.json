@@ -1,0 +1,631 @@
+{
+  "protocol_version": "1.0.0-draft.3",
+  "test_only": true,
+  "description": "Independent test-only exchanges and alternative outcomes, not a single transcript. Freeze each exchange at its response timestamp. Private keys intentionally omitted.",
+  "keys": [
+    {
+      "domain": "origin.example",
+      "key_id": "test-ed25519-2026",
+      "algorithm": "Ed25519",
+      "public_key": "LoQqNfCy61x_jBChkrxhghEwsg3-Y8YNDvOf3bTtoak"
+    },
+    {
+      "domain": "receiver.example",
+      "key_id": "test-ed25519-2026",
+      "algorithm": "Ed25519",
+      "public_key": "QyXdBJ7JL2fN09ZxEx0-IbKQrUcV315ycXjBEH0cZYA"
+    },
+    {
+      "domain": "web-a.example",
+      "key_id": "test-ed25519-2026",
+      "algorithm": "Ed25519",
+      "public_key": "MmFUNKvZArwclQjnnwgpsF4eAhIs62jZ72B3aNhtX84"
+    },
+    {
+      "domain": "web-b.example",
+      "key_id": "test-ed25519-2026",
+      "algorithm": "Ed25519",
+      "public_key": "Y72IcGuIM3d7wwK4x9Lq6fYQfJ84F-ZmpmLbr0eKKG8"
+    }
+  ],
+  "request": {
+    "method": "POST",
+    "path": "/oncf/v1/comments",
+    "receiver_domain": "receiver.example",
+    "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"operation\":\"create\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440000\",\"sequence\":1,\"comment_id\":\"comment-123@origin.example\",\"comment\":{\"id\":\"comment-123@origin.example\",\"original_domain\":\"origin.example\",\"news_url\":\"https://news.example/article/123\",\"comment_url\":\"https://origin.example/comments/123\",\"author_id\":\"user-opaque-456\",\"author_name\":\"Example Author\",\"content\":\"An example comment.\",\"published_at\":\"2026-12-15T10:00:00Z\",\"language\":\"en\",\"bot\":false}}",
+    "headers": {
+      "ONCF-Domain": "origin.example",
+      "ONCF-Key-Id": "test-ed25519-2026",
+      "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655440010",
+      "ONCF-Timestamp": "2026-12-15T10:00:00Z",
+      "ONCF-Nonce": "AQEBAQEBAQEBAQEBAQEBAQ",
+      "ONCF-Content-Hash": "97a4b02b0af265c9c9c6a0cd151b3a06af48875d958ee172a32227f6e1263ebe",
+      "ONCF-Signature": "GhTnx1O53SXCh9SRRrJKMd724aRvb6a76kDU4BzOCe63KFlcWJyOrDC28wRz0UDSy5QGUSK1vxgSaIA6VGxNCw"
+    },
+    "canonical_utf8": "ONCF-SIGNATURE-V1\n1.0.0-draft.3\nPOST\n/oncf/v1/comments\norigin.example\nreceiver.example\ntest-ed25519-2026\n2026-12-15T10:00:00Z\nAQEBAQEBAQEBAQEBAQEBAQ\n97a4b02b0af265c9c9c6a0cd151b3a06af48875d958ee172a32227f6e1263ebe\n550e8400-e29b-41d4-a716-446655440010",
+    "canonical_hex": "4f4e43462d5349474e41545552452d56310a312e302e302d64726166742e330a504f53540a2f6f6e63662f76312f636f6d6d656e74730a6f726967696e2e6578616d706c650a72656365697665722e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431303a30303a30305a0a415145424151454241514542415145424151454241510a393761346230326230616632363563396339633661306364313531623361303661663438383735643935386565313732613332323237663665313236336562650a35353065383430302d653239622d343164342d613731362d343436363535343430303130"
+  },
+  "response": {
+    "http_status": 200,
+    "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"status\":\"accepted\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440000\",\"code\":\"success\"}",
+    "headers": {
+      "ONCF-Domain": "receiver.example",
+      "ONCF-Key-Id": "test-ed25519-2026",
+      "ONCF-Timestamp": "2026-12-15T10:00:01Z",
+      "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655440010",
+      "ONCF-Content-Hash": "5ac1d9857eb510ec7de73e7bcb4c0e8a0f8a7c17884737db26465d90d20597f9",
+      "ONCF-Signature": "WKIp5KXDzEdgV1OCcAKprP4CwvMldVc1TlND4ilalDv1x5i9auUdxqnpXSzIIjvo-FXwA1DHMD4akmwJbkbtBQ"
+    },
+    "canonical_utf8": "ONCF-RESPONSE-V1\n1.0.0-draft.3\n200\nPOST\n/oncf/v1/comments\nreceiver.example\norigin.example\ntest-ed25519-2026\n2026-12-15T10:00:01Z\n550e8400-e29b-41d4-a716-446655440010\n5ac1d9857eb510ec7de73e7bcb4c0e8a0f8a7c17884737db26465d90d20597f9",
+    "canonical_hex": "4f4e43462d524553504f4e53452d56310a312e302e302d64726166742e330a3230300a504f53540a2f6f6e63662f76312f636f6d6d656e74730a72656365697665722e6578616d706c650a6f726967696e2e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431303a30303a30315a0a35353065383430302d653239622d343164342d613731362d3434363635353434303031300a35616331643938353765623531306563376465373365376263623463306538613066386137633137383834373337646232363436356439306432303539376639"
+  },
+  "fingerprints": [
+    {
+      "description": "Operation identity survives whitespace and object-key reordering",
+      "bodies_utf8": [
+        "{\"protocol_version\":\"1.0.0-draft.3\",\"operation\":\"create\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440000\",\"sequence\":1,\"comment_id\":\"comment-123@origin.example\",\"comment\":{\"id\":\"comment-123@origin.example\",\"original_domain\":\"origin.example\",\"news_url\":\"https://news.example/article/123\",\"comment_url\":\"https://origin.example/comments/123\",\"author_id\":\"user-opaque-456\",\"author_name\":\"Example Author\",\"content\":\"An example comment.\",\"published_at\":\"2026-12-15T10:00:00Z\",\"language\":\"en\",\"bot\":false}}",
+        "{\n  \"comment\": {\n    \"id\": \"comment-123@origin.example\",\n    \"original_domain\": \"origin.example\",\n    \"news_url\": \"https://news.example/article/123\",\n    \"comment_url\": \"https://origin.example/comments/123\",\n    \"author_id\": \"user-opaque-456\",\n    \"author_name\": \"Example Author\",\n    \"content\": \"An example comment.\",\n    \"published_at\": \"2026-12-15T10:00:00Z\",\n    \"language\": \"en\",\n    \"bot\": false\n  },\n  \"comment_id\": \"comment-123@origin.example\",\n  \"sequence\": 1,\n  \"operation_id\": \"550e8400-e29b-41d4-a716-446655440000\",\n  \"operation\": \"create\",\n  \"protocol_version\": \"1.0.0-draft.3\"\n}"
+      ],
+      "canonical_utf8": "{\"comment\":{\"author_id\":\"user-opaque-456\",\"author_name\":\"Example Author\",\"bot\":false,\"comment_url\":\"https://origin.example/comments/123\",\"content\":\"An example comment.\",\"id\":\"comment-123@origin.example\",\"language\":\"en\",\"news_url\":\"https://news.example/article/123\",\"original_domain\":\"origin.example\",\"published_at\":\"2026-12-15T10:00:00Z\"},\"comment_id\":\"comment-123@origin.example\",\"operation\":\"create\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440000\",\"protocol_version\":\"1.0.0-draft.3\",\"sequence\":1}",
+      "sha256": "33fb9379e6b2fe9e023f6d5c587e8bfe4421afe4324d0bf8d2bdbfed5166e117"
+    },
+    {
+      "description": "Controls, quotation marks, backslashes, arrays and Unicode scalar key ordering",
+      "bodies_utf8": [
+        "{\"z\":\"line\\nquote\\\"slash\\\\\",\"\":1,\"😀\":2,\"a\":[true,null,0]}"
+      ],
+      "canonical_utf8": "{\"a\":[true,null,0],\"z\":\"line\\u000aquote\\\"slash\\\\\",\"\":1,\"😀\":2}",
+      "sha256": "5ae6c78686479722fa5a7d0627c52c9353fec915c911a6501db0b10bc25db197"
+    },
+    {
+      "description": "Administrative polls retain operation identity including contact emails",
+      "bodies_utf8": [
+        "{\"protocol_version\":\"1.0.0-draft.3\",\"operation\":\"federation.request\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"requesting_domain\":\"web-a.example\",\"target_domain\":\"web-b.example\",\"contact_emails\":[\"federation@web-a.example\"]}",
+        "{\n  \"contact_emails\": [\n    \"federation@web-a.example\"\n  ],\n  \"target_domain\": \"web-b.example\",\n  \"requesting_domain\": \"web-a.example\",\n  \"operation_id\": \"550e8400-e29b-41d4-a716-446655440040\",\n  \"operation\": \"federation.request\",\n  \"protocol_version\": \"1.0.0-draft.3\"\n}"
+      ],
+      "canonical_utf8": "{\"contact_emails\":[\"federation@web-a.example\"],\"operation\":\"federation.request\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"protocol_version\":\"1.0.0-draft.3\",\"requesting_domain\":\"web-a.example\",\"target_domain\":\"web-b.example\"}",
+      "sha256": "3840a038979fdd05418f711e75fed0a78b359344a2377a1bac6e618306874cf0"
+    },
+    {
+      "description": "Administrative identity: federation.confirm",
+      "bodies_utf8": [
+        "{\"protocol_version\":\"1.0.0-draft.3\",\"requesting_domain\":\"web-a.example\",\"target_domain\":\"web-b.example\",\"operation\":\"federation.confirm\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440041\",\"request_operation_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"agreement_id\":\"550e8400-e29b-41d4-a716-446655440071\"}",
+        "{\n  \"agreement_id\": \"550e8400-e29b-41d4-a716-446655440071\",\n  \"request_operation_id\": \"550e8400-e29b-41d4-a716-446655440040\",\n  \"operation_id\": \"550e8400-e29b-41d4-a716-446655440041\",\n  \"operation\": \"federation.confirm\",\n  \"target_domain\": \"web-b.example\",\n  \"requesting_domain\": \"web-a.example\",\n  \"protocol_version\": \"1.0.0-draft.3\"\n}"
+      ],
+      "canonical_utf8": "{\"agreement_id\":\"550e8400-e29b-41d4-a716-446655440071\",\"operation\":\"federation.confirm\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440041\",\"protocol_version\":\"1.0.0-draft.3\",\"request_operation_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"requesting_domain\":\"web-a.example\",\"target_domain\":\"web-b.example\"}",
+      "sha256": "1617945d394912e15a0dc883eb4f27b203d552a192f2c234d296f2b71ab1fb3c"
+    },
+    {
+      "description": "Administrative identity: federation.cancel",
+      "bodies_utf8": [
+        "{\"protocol_version\":\"1.0.0-draft.3\",\"requesting_domain\":\"web-a.example\",\"target_domain\":\"web-b.example\",\"operation\":\"federation.cancel\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440042\",\"request_operation_id\":\"550e8400-e29b-41d4-a716-446655440040\"}",
+        "{\n  \"request_operation_id\": \"550e8400-e29b-41d4-a716-446655440040\",\n  \"operation_id\": \"550e8400-e29b-41d4-a716-446655440042\",\n  \"operation\": \"federation.cancel\",\n  \"target_domain\": \"web-b.example\",\n  \"requesting_domain\": \"web-a.example\",\n  \"protocol_version\": \"1.0.0-draft.3\"\n}"
+      ],
+      "canonical_utf8": "{\"operation\":\"federation.cancel\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440042\",\"protocol_version\":\"1.0.0-draft.3\",\"request_operation_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"requesting_domain\":\"web-a.example\",\"target_domain\":\"web-b.example\"}",
+      "sha256": "2ad02ebdbe58b91cd8e22c38972e4b23af27f8970b90febcd6fad1d72e9c1318"
+    }
+  ],
+  "federation_exchanges": [
+    {
+      "description": "request pending",
+      "request": {
+        "method": "POST",
+        "path": "/oncf/v1/federation-requests",
+        "receiver_domain": "web-b.example",
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"requesting_domain\":\"web-a.example\",\"target_domain\":\"web-b.example\",\"operation\":\"federation.request\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"contact_emails\":[\"federation@web-a.example\"]}",
+        "headers": {
+          "ONCF-Domain": "web-a.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441000",
+          "ONCF-Timestamp": "2026-12-15T10:00:00Z",
+          "ONCF-Nonce": "Hh4eHh4eHh4eHh4eHh4eHg",
+          "ONCF-Content-Hash": "3ca0de2b30e8b768e6bf9b00517c197e3fc22f68d3df66294717e9093391fd6e",
+          "ONCF-Signature": "ZWNYzqS4Pjm165Gamkx1peqs-dEvF8H9qTcZkrZkiTqos_Il8D0eeGUx3bC4P71AeJkHC7RW3t6lcJgrKOyPCQ"
+        },
+        "canonical_utf8": "ONCF-SIGNATURE-V1\n1.0.0-draft.3\nPOST\n/oncf/v1/federation-requests\nweb-a.example\nweb-b.example\ntest-ed25519-2026\n2026-12-15T10:00:00Z\nHh4eHh4eHh4eHh4eHh4eHg\n3ca0de2b30e8b768e6bf9b00517c197e3fc22f68d3df66294717e9093391fd6e\n550e8400-e29b-41d4-a716-446655441000",
+        "canonical_hex": "4f4e43462d5349474e41545552452d56310a312e302e302d64726166742e330a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d612e6578616d706c650a7765622d622e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431303a30303a30305a0a486834654868346548683465486834654868346548670a336361306465326233306538623736386536626639623030353137633139376533666332326636386433646636363239343731376539303933333931666436650a35353065383430302d653239622d343164342d613731362d343436363535343431303030"
+      },
+      "response": {
+        "http_status": 202,
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"requesting_domain\":\"web-a.example\",\"responding_domain\":\"web-b.example\",\"expires_at\":\"2027-01-14T10:00:00Z\",\"contact_emails\":[\"federation@web-b.example\"],\"status\":\"pending\",\"code\":\"federation_pending\",\"request_state\":\"pending\",\"retry_after\":300}",
+        "headers": {
+          "ONCF-Domain": "web-b.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Timestamp": "2026-12-15T10:00:01Z",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441000",
+          "Retry-After": "300",
+          "ONCF-Content-Hash": "c3695bcc5cfd7d777f3001d750ab8b3f5a2483bad223ee90508660afb43a9f46",
+          "ONCF-Signature": "Uq9E4crA9zaBLW8frjV-aBLnOU7_bSQcnQ2BZ_1UowyjpiVL_LLLVBiIhntwsLWWRbbqUxvMPxlDNbVc8BYtDw"
+        },
+        "canonical_utf8": "ONCF-RESPONSE-V1\n1.0.0-draft.3\n202\nPOST\n/oncf/v1/federation-requests\nweb-b.example\nweb-a.example\ntest-ed25519-2026\n2026-12-15T10:00:01Z\n550e8400-e29b-41d4-a716-446655441000\nc3695bcc5cfd7d777f3001d750ab8b3f5a2483bad223ee90508660afb43a9f46",
+        "canonical_hex": "4f4e43462d524553504f4e53452d56310a312e302e302d64726166742e330a3230320a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d622e6578616d706c650a7765622d612e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431303a30303a30315a0a35353065383430302d653239622d343164342d613731362d3434363635353434313030300a63333639356263633563666437643737376633303031643735306162386233663561323438336261643232336565393035303836363061666234336139663436"
+      }
+    },
+    {
+      "description": "provisional approval",
+      "request": {
+        "method": "POST",
+        "path": "/oncf/v1/federation-requests",
+        "receiver_domain": "web-b.example",
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"requesting_domain\":\"web-a.example\",\"target_domain\":\"web-b.example\",\"operation\":\"federation.request\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"contact_emails\":[\"federation@web-a.example\"]}",
+        "headers": {
+          "ONCF-Domain": "web-a.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441001",
+          "ONCF-Timestamp": "2026-12-15T11:05:00Z",
+          "ONCF-Nonce": "Hx8fHx8fHx8fHx8fHx8fHw",
+          "ONCF-Content-Hash": "3ca0de2b30e8b768e6bf9b00517c197e3fc22f68d3df66294717e9093391fd6e",
+          "ONCF-Signature": "oQuQXZl-fmuyy8GZU-mH-cZ3HHipzMjGVXMuayeAgTc2V6jGVjcBldhL1oZi9ZDwJkqTxcNhVtXJL4Em5Tq3Bw"
+        },
+        "canonical_utf8": "ONCF-SIGNATURE-V1\n1.0.0-draft.3\nPOST\n/oncf/v1/federation-requests\nweb-a.example\nweb-b.example\ntest-ed25519-2026\n2026-12-15T11:05:00Z\nHx8fHx8fHx8fHx8fHx8fHw\n3ca0de2b30e8b768e6bf9b00517c197e3fc22f68d3df66294717e9093391fd6e\n550e8400-e29b-41d4-a716-446655441001",
+        "canonical_hex": "4f4e43462d5349474e41545552452d56310a312e302e302d64726166742e330a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d612e6578616d706c650a7765622d622e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431313a30353a30305a0a487838664878386648783866487838664878386648770a336361306465326233306538623736386536626639623030353137633139376533666332326636386433646636363239343731376539303933333931666436650a35353065383430302d653239622d343164342d613731362d343436363535343431303031"
+      },
+      "response": {
+        "http_status": 202,
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"requesting_domain\":\"web-a.example\",\"responding_domain\":\"web-b.example\",\"expires_at\":\"2027-01-14T10:00:00Z\",\"contact_emails\":[\"federation@web-b.example\"],\"status\":\"pending\",\"code\":\"federation_accepted\",\"request_state\":\"accepted\",\"agreement_id\":\"550e8400-e29b-41d4-a716-446655440071\",\"approved_at\":\"2026-12-15T11:00:00Z\",\"retry_after\":300}",
+        "headers": {
+          "ONCF-Domain": "web-b.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Timestamp": "2026-12-15T11:05:01Z",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441001",
+          "Retry-After": "300",
+          "ONCF-Content-Hash": "b0c229e1414d5181ffcb366ab1c5ecf43ef90fe8144b961748a35b9148577efd",
+          "ONCF-Signature": "JCZ_QAZDb7MdQjgglwGDgF6dU5QD8a1lKKu5LQJl38wHWbEOQYTe4mIzehtkljqs0GyUf9ajOj_zBiMb50YnDA"
+        },
+        "canonical_utf8": "ONCF-RESPONSE-V1\n1.0.0-draft.3\n202\nPOST\n/oncf/v1/federation-requests\nweb-b.example\nweb-a.example\ntest-ed25519-2026\n2026-12-15T11:05:01Z\n550e8400-e29b-41d4-a716-446655441001\nb0c229e1414d5181ffcb366ab1c5ecf43ef90fe8144b961748a35b9148577efd",
+        "canonical_hex": "4f4e43462d524553504f4e53452d56310a312e302e302d64726166742e330a3230320a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d622e6578616d706c650a7765622d612e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431313a30353a30315a0a35353065383430302d653239622d343164342d613731362d3434363635353434313030310a62306332323965313431346435313831666663623336366162316335656366343365663930666538313434623936313734386133356239313438353737656664"
+      }
+    },
+    {
+      "description": "confirm accepted agreement",
+      "request": {
+        "method": "POST",
+        "path": "/oncf/v1/federation-requests",
+        "receiver_domain": "web-b.example",
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"requesting_domain\":\"web-a.example\",\"target_domain\":\"web-b.example\",\"operation\":\"federation.confirm\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440041\",\"request_operation_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"agreement_id\":\"550e8400-e29b-41d4-a716-446655440071\"}",
+        "headers": {
+          "ONCF-Domain": "web-a.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441002",
+          "ONCF-Timestamp": "2026-12-15T11:05:00Z",
+          "ONCF-Nonce": "ICAgICAgICAgICAgICAgIA",
+          "ONCF-Content-Hash": "53d2218daebab706d93d1a91fb0406c0259d4e42eb563ee189e4c1172a41d109",
+          "ONCF-Signature": "S7SpzvPql_eaNkBRNlPL2md3MPviIHWe9_8TNeezNJil1wJnKa5sHbwA4mM1c4LAkRUIDkwsaWxHbhYnzhrJBg"
+        },
+        "canonical_utf8": "ONCF-SIGNATURE-V1\n1.0.0-draft.3\nPOST\n/oncf/v1/federation-requests\nweb-a.example\nweb-b.example\ntest-ed25519-2026\n2026-12-15T11:05:00Z\nICAgICAgICAgICAgICAgIA\n53d2218daebab706d93d1a91fb0406c0259d4e42eb563ee189e4c1172a41d109\n550e8400-e29b-41d4-a716-446655441002",
+        "canonical_hex": "4f4e43462d5349474e41545552452d56310a312e302e302d64726166742e330a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d612e6578616d706c650a7765622d622e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431313a30353a30305a0a494341674943416749434167494341674943416749410a353364323231386461656261623730366439336431613931666230343036633032353964346534326562353633656531383965346331313732613431643130390a35353065383430302d653239622d343164342d613731362d343436363535343431303032"
+      },
+      "response": {
+        "http_status": 200,
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440041\",\"requesting_domain\":\"web-a.example\",\"responding_domain\":\"web-b.example\",\"expires_at\":\"2027-01-14T10:00:00Z\",\"contact_emails\":[\"federation@web-b.example\"],\"request_operation_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"status\":\"processed\",\"code\":\"federation_confirmed\",\"request_state\":\"confirmed\",\"agreement_id\":\"550e8400-e29b-41d4-a716-446655440071\",\"relationship_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"approved_at\":\"2026-12-15T11:00:00Z\",\"decided_at\":\"2026-12-15T11:05:00Z\"}",
+        "headers": {
+          "ONCF-Domain": "web-b.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Timestamp": "2026-12-15T11:05:01Z",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441002",
+          "ONCF-Content-Hash": "08012109c7e55264d19ea9749a66ea1da3230984847f813e23c40cb38db883e8",
+          "ONCF-Signature": "A6PokO3pc7v9vLdS-sqA-xFYroRzQvOWHe9ZrCKS7r1j7ifybvnJ2YkVaotIPAviI48GqQKWsyzB0JIbENFOBg"
+        },
+        "canonical_utf8": "ONCF-RESPONSE-V1\n1.0.0-draft.3\n200\nPOST\n/oncf/v1/federation-requests\nweb-b.example\nweb-a.example\ntest-ed25519-2026\n2026-12-15T11:05:01Z\n550e8400-e29b-41d4-a716-446655441002\n08012109c7e55264d19ea9749a66ea1da3230984847f813e23c40cb38db883e8",
+        "canonical_hex": "4f4e43462d524553504f4e53452d56310a312e302e302d64726166742e330a3230300a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d622e6578616d706c650a7765622d612e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431313a30353a30315a0a35353065383430302d653239622d343164342d613731362d3434363635353434313030320a30383031323130396337653535323634643139656139373439613636656131646133323330393834383437663831336532336334306362333864623838336538"
+      }
+    },
+    {
+      "description": "poll confirmed request",
+      "request": {
+        "method": "POST",
+        "path": "/oncf/v1/federation-requests",
+        "receiver_domain": "web-b.example",
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"requesting_domain\":\"web-a.example\",\"target_domain\":\"web-b.example\",\"operation\":\"federation.request\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"contact_emails\":[\"federation@web-a.example\"]}",
+        "headers": {
+          "ONCF-Domain": "web-a.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441003",
+          "ONCF-Timestamp": "2026-12-15T11:05:00Z",
+          "ONCF-Nonce": "ISEhISEhISEhISEhISEhIQ",
+          "ONCF-Content-Hash": "3ca0de2b30e8b768e6bf9b00517c197e3fc22f68d3df66294717e9093391fd6e",
+          "ONCF-Signature": "oOrTk6xWwdUOHd5ZTHGPYgD1VG7lq_sZIvjzJibPLY5W5dUngXtgZQMIFpcSbqqW-eEwV3Obi45FrBt8AyKJAw"
+        },
+        "canonical_utf8": "ONCF-SIGNATURE-V1\n1.0.0-draft.3\nPOST\n/oncf/v1/federation-requests\nweb-a.example\nweb-b.example\ntest-ed25519-2026\n2026-12-15T11:05:00Z\nISEhISEhISEhISEhISEhIQ\n3ca0de2b30e8b768e6bf9b00517c197e3fc22f68d3df66294717e9093391fd6e\n550e8400-e29b-41d4-a716-446655441003",
+        "canonical_hex": "4f4e43462d5349474e41545552452d56310a312e302e302d64726166742e330a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d612e6578616d706c650a7765622d622e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431313a30353a30305a0a495345684953456849534568495345684953456849510a336361306465326233306538623736386536626639623030353137633139376533666332326636386433646636363239343731376539303933333931666436650a35353065383430302d653239622d343164342d613731362d343436363535343431303033"
+      },
+      "response": {
+        "http_status": 200,
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"requesting_domain\":\"web-a.example\",\"responding_domain\":\"web-b.example\",\"expires_at\":\"2027-01-14T10:00:00Z\",\"contact_emails\":[\"federation@web-b.example\"],\"status\":\"processed\",\"code\":\"federation_confirmed\",\"request_state\":\"confirmed\",\"agreement_id\":\"550e8400-e29b-41d4-a716-446655440071\",\"relationship_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"approved_at\":\"2026-12-15T11:00:00Z\",\"decided_at\":\"2026-12-15T11:05:00Z\"}",
+        "headers": {
+          "ONCF-Domain": "web-b.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Timestamp": "2026-12-15T11:05:01Z",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441003",
+          "ONCF-Content-Hash": "e75a87cd0a4b993fee3856b5050c2b2d7d47ed83fc6f9cadddb2a58c9f13ff68",
+          "ONCF-Signature": "h-Wj7Yu-kbSZwdoEhp4f2-T9aqrJdOaiz9teikyT2z8gUBt4Qe3Eq-8_nvCnpf57bQwonU9E1fSP1DxQB4l_Aw"
+        },
+        "canonical_utf8": "ONCF-RESPONSE-V1\n1.0.0-draft.3\n200\nPOST\n/oncf/v1/federation-requests\nweb-b.example\nweb-a.example\ntest-ed25519-2026\n2026-12-15T11:05:01Z\n550e8400-e29b-41d4-a716-446655441003\ne75a87cd0a4b993fee3856b5050c2b2d7d47ed83fc6f9cadddb2a58c9f13ff68",
+        "canonical_hex": "4f4e43462d524553504f4e53452d56310a312e302e302d64726166742e330a3230300a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d622e6578616d706c650a7765622d612e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431313a30353a30315a0a35353065383430302d653239622d343164342d613731362d3434363635353434313030330a65373561383763643061346239393366656533383536623530353063326232643764343765643833666336663963616464646232613538633966313366663638"
+      }
+    },
+    {
+      "description": "cancel unconfirmed request",
+      "request": {
+        "method": "POST",
+        "path": "/oncf/v1/federation-requests",
+        "receiver_domain": "web-b.example",
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"requesting_domain\":\"web-a.example\",\"target_domain\":\"web-b.example\",\"operation\":\"federation.cancel\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440042\",\"request_operation_id\":\"550e8400-e29b-41d4-a716-446655440040\"}",
+        "headers": {
+          "ONCF-Domain": "web-a.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441004",
+          "ONCF-Timestamp": "2026-12-15T11:05:00Z",
+          "ONCF-Nonce": "IiIiIiIiIiIiIiIiIiIiIg",
+          "ONCF-Content-Hash": "3ad29271bbabb26a2bad077463d32f89b1733b434b13d05a2a62fed80784a1dc",
+          "ONCF-Signature": "JdG7eGvF4BrWv7orGfctwyvgT6iM15lCLNW2wWwItqnlLxETO7Ur4yAyEmXmk9ues4T5ddOZ4a20V70v3X0vDw"
+        },
+        "canonical_utf8": "ONCF-SIGNATURE-V1\n1.0.0-draft.3\nPOST\n/oncf/v1/federation-requests\nweb-a.example\nweb-b.example\ntest-ed25519-2026\n2026-12-15T11:05:00Z\nIiIiIiIiIiIiIiIiIiIiIg\n3ad29271bbabb26a2bad077463d32f89b1733b434b13d05a2a62fed80784a1dc\n550e8400-e29b-41d4-a716-446655441004",
+        "canonical_hex": "4f4e43462d5349474e41545552452d56310a312e302e302d64726166742e330a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d612e6578616d706c650a7765622d622e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431313a30353a30305a0a496949694969496949694969496949694969496949670a336164323932373162626162623236613262616430373734363364333266383962313733336234333462313364303561326136326665643830373834613164630a35353065383430302d653239622d343164342d613731362d343436363535343431303034"
+      },
+      "response": {
+        "http_status": 200,
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440042\",\"requesting_domain\":\"web-a.example\",\"responding_domain\":\"web-b.example\",\"expires_at\":\"2027-01-14T10:00:00Z\",\"contact_emails\":[\"federation@web-b.example\"],\"status\":\"processed\",\"code\":\"federation_cancelled\",\"request_state\":\"cancelled\",\"decided_at\":\"2026-12-15T11:02:00Z\",\"request_operation_id\":\"550e8400-e29b-41d4-a716-446655440040\"}",
+        "headers": {
+          "ONCF-Domain": "web-b.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Timestamp": "2026-12-15T11:05:01Z",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441004",
+          "ONCF-Content-Hash": "0af39d9ad095e687c847e00d95dc7f99516726d2700a6950f3ca2363c8e17276",
+          "ONCF-Signature": "VzsdeDt1cQ8fvPp5H4KWOPYovED1w0a3wx42DO7b9fgAHIu9tFDX0ciu2bIgmN01oeJsb1m_6uWHX1iqXY0sDw"
+        },
+        "canonical_utf8": "ONCF-RESPONSE-V1\n1.0.0-draft.3\n200\nPOST\n/oncf/v1/federation-requests\nweb-b.example\nweb-a.example\ntest-ed25519-2026\n2026-12-15T11:05:01Z\n550e8400-e29b-41d4-a716-446655441004\n0af39d9ad095e687c847e00d95dc7f99516726d2700a6950f3ca2363c8e17276",
+        "canonical_hex": "4f4e43462d524553504f4e53452d56310a312e302e302d64726166742e330a3230300a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d622e6578616d706c650a7765622d612e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431313a30353a30315a0a35353065383430302d653239622d343164342d613731362d3434363635353434313030340a30616633396439616430393565363837633834376530306439356463376639393531363732366432373030613639353066336361323336336338653137323736"
+      }
+    },
+    {
+      "description": "poll cancelled request",
+      "request": {
+        "method": "POST",
+        "path": "/oncf/v1/federation-requests",
+        "receiver_domain": "web-b.example",
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"requesting_domain\":\"web-a.example\",\"target_domain\":\"web-b.example\",\"operation\":\"federation.request\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"contact_emails\":[\"federation@web-a.example\"]}",
+        "headers": {
+          "ONCF-Domain": "web-a.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441005",
+          "ONCF-Timestamp": "2026-12-15T11:05:00Z",
+          "ONCF-Nonce": "IyMjIyMjIyMjIyMjIyMjIw",
+          "ONCF-Content-Hash": "3ca0de2b30e8b768e6bf9b00517c197e3fc22f68d3df66294717e9093391fd6e",
+          "ONCF-Signature": "nvxE1sZn8BQp7iFTnlbBYPhyns5CUIpTnnOn2Uirp6hTUcSNzt-hyicdboEXfiSpyHaMCiO5wGdVCVZBTKHVDA"
+        },
+        "canonical_utf8": "ONCF-SIGNATURE-V1\n1.0.0-draft.3\nPOST\n/oncf/v1/federation-requests\nweb-a.example\nweb-b.example\ntest-ed25519-2026\n2026-12-15T11:05:00Z\nIyMjIyMjIyMjIyMjIyMjIw\n3ca0de2b30e8b768e6bf9b00517c197e3fc22f68d3df66294717e9093391fd6e\n550e8400-e29b-41d4-a716-446655441005",
+        "canonical_hex": "4f4e43462d5349474e41545552452d56310a312e302e302d64726166742e330a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d612e6578616d706c650a7765622d622e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431313a30353a30305a0a49794d6a49794d6a49794d6a49794d6a49794d6a49770a336361306465326233306538623736386536626639623030353137633139376533666332326636386433646636363239343731376539303933333931666436650a35353065383430302d653239622d343164342d613731362d343436363535343431303035"
+      },
+      "response": {
+        "http_status": 200,
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"requesting_domain\":\"web-a.example\",\"responding_domain\":\"web-b.example\",\"expires_at\":\"2027-01-14T10:00:00Z\",\"contact_emails\":[\"federation@web-b.example\"],\"status\":\"rejected\",\"code\":\"federation_cancelled\",\"request_state\":\"cancelled\",\"decided_at\":\"2026-12-15T11:02:00Z\"}",
+        "headers": {
+          "ONCF-Domain": "web-b.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Timestamp": "2026-12-15T11:05:01Z",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441005",
+          "ONCF-Content-Hash": "d9e9e73273006febee80e1bba75a0e1a14a60e834c9225a06f88411fdb72b7d9",
+          "ONCF-Signature": "6TKsB0-N0QgK2Yr5StyJedFLIk7yA8nny_M6vLQgw-kbENldEZwXktxygQx_df2i1ufvhdpjvPmdNJZR6G7UCw"
+        },
+        "canonical_utf8": "ONCF-RESPONSE-V1\n1.0.0-draft.3\n200\nPOST\n/oncf/v1/federation-requests\nweb-b.example\nweb-a.example\ntest-ed25519-2026\n2026-12-15T11:05:01Z\n550e8400-e29b-41d4-a716-446655441005\nd9e9e73273006febee80e1bba75a0e1a14a60e834c9225a06f88411fdb72b7d9",
+        "canonical_hex": "4f4e43462d524553504f4e53452d56310a312e302e302d64726166742e330a3230300a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d622e6578616d706c650a7765622d612e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431313a30353a30315a0a35353065383430302d653239622d343164342d613731362d3434363635353434313030350a64396539653733323733303036666562656538306531626261373561306531613134613630653833346339323235613036663838343131666462373262376439"
+      }
+    },
+    {
+      "description": "poll rejected request",
+      "request": {
+        "method": "POST",
+        "path": "/oncf/v1/federation-requests",
+        "receiver_domain": "web-b.example",
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"requesting_domain\":\"web-a.example\",\"target_domain\":\"web-b.example\",\"operation\":\"federation.request\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"contact_emails\":[\"federation@web-a.example\"]}",
+        "headers": {
+          "ONCF-Domain": "web-a.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441006",
+          "ONCF-Timestamp": "2026-12-15T11:05:00Z",
+          "ONCF-Nonce": "JCQkJCQkJCQkJCQkJCQkJA",
+          "ONCF-Content-Hash": "3ca0de2b30e8b768e6bf9b00517c197e3fc22f68d3df66294717e9093391fd6e",
+          "ONCF-Signature": "bxxjSUCTr4ZpSKJwtgDLzIU7c28cY-UielLeHDOi7EhkzhomsWB3WIQYifedV0h7osBvB-hnV_uGa1ra275KBw"
+        },
+        "canonical_utf8": "ONCF-SIGNATURE-V1\n1.0.0-draft.3\nPOST\n/oncf/v1/federation-requests\nweb-a.example\nweb-b.example\ntest-ed25519-2026\n2026-12-15T11:05:00Z\nJCQkJCQkJCQkJCQkJCQkJA\n3ca0de2b30e8b768e6bf9b00517c197e3fc22f68d3df66294717e9093391fd6e\n550e8400-e29b-41d4-a716-446655441006",
+        "canonical_hex": "4f4e43462d5349474e41545552452d56310a312e302e302d64726166742e330a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d612e6578616d706c650a7765622d622e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431313a30353a30305a0a4a43516b4a43516b4a43516b4a43516b4a43516b4a410a336361306465326233306538623736386536626639623030353137633139376533666332326636386433646636363239343731376539303933333931666436650a35353065383430302d653239622d343164342d613731362d343436363535343431303036"
+      },
+      "response": {
+        "http_status": 200,
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"requesting_domain\":\"web-a.example\",\"responding_domain\":\"web-b.example\",\"expires_at\":\"2027-01-14T10:00:00Z\",\"contact_emails\":[\"federation@web-b.example\"],\"status\":\"rejected\",\"code\":\"federation_rejected\",\"request_state\":\"rejected\",\"decided_at\":\"2026-12-15T11:00:00Z\"}",
+        "headers": {
+          "ONCF-Domain": "web-b.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Timestamp": "2026-12-15T11:05:01Z",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441006",
+          "ONCF-Content-Hash": "4182b8b614badfba0c4d5efaf1fdf05d59af1787bd0b468c76b2616ba4ce8d62",
+          "ONCF-Signature": "XhE_-u4t4C0vOZS13xSG-3ap0GJwwFcxIzBXrV67AoQ7sc9EGy2PJaj9lgyOwPX3Sv2azo1nkaW1k6jhZhD8Aw"
+        },
+        "canonical_utf8": "ONCF-RESPONSE-V1\n1.0.0-draft.3\n200\nPOST\n/oncf/v1/federation-requests\nweb-b.example\nweb-a.example\ntest-ed25519-2026\n2026-12-15T11:05:01Z\n550e8400-e29b-41d4-a716-446655441006\n4182b8b614badfba0c4d5efaf1fdf05d59af1787bd0b468c76b2616ba4ce8d62",
+        "canonical_hex": "4f4e43462d524553504f4e53452d56310a312e302e302d64726166742e330a3230300a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d622e6578616d706c650a7765622d612e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431313a30353a30315a0a35353065383430302d653239622d343164342d613731362d3434363635353434313030360a34313832623862363134626164666261306334643565666166316664663035643539616631373837626430623436386337366232363136626134636538643632"
+      }
+    },
+    {
+      "description": "poll expired request",
+      "request": {
+        "method": "POST",
+        "path": "/oncf/v1/federation-requests",
+        "receiver_domain": "web-b.example",
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"requesting_domain\":\"web-a.example\",\"target_domain\":\"web-b.example\",\"operation\":\"federation.request\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"contact_emails\":[\"federation@web-a.example\"]}",
+        "headers": {
+          "ONCF-Domain": "web-a.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441007",
+          "ONCF-Timestamp": "2027-01-14T10:00:00Z",
+          "ONCF-Nonce": "JSUlJSUlJSUlJSUlJSUlJQ",
+          "ONCF-Content-Hash": "3ca0de2b30e8b768e6bf9b00517c197e3fc22f68d3df66294717e9093391fd6e",
+          "ONCF-Signature": "JQNgvubaFcxVSbEgXBhcseNhnftp_r_-j53ETSjssV_bt4cPfRWdo1LmPDN9CvC7jS16h6xRbqa-812LYYgoAg"
+        },
+        "canonical_utf8": "ONCF-SIGNATURE-V1\n1.0.0-draft.3\nPOST\n/oncf/v1/federation-requests\nweb-a.example\nweb-b.example\ntest-ed25519-2026\n2027-01-14T10:00:00Z\nJSUlJSUlJSUlJSUlJSUlJQ\n3ca0de2b30e8b768e6bf9b00517c197e3fc22f68d3df66294717e9093391fd6e\n550e8400-e29b-41d4-a716-446655441007",
+        "canonical_hex": "4f4e43462d5349474e41545552452d56310a312e302e302d64726166742e330a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d612e6578616d706c650a7765622d622e6578616d706c650a746573742d656432353531392d323032360a323032372d30312d31345431303a30303a30305a0a4a53556c4a53556c4a53556c4a53556c4a53556c4a510a336361306465326233306538623736386536626639623030353137633139376533666332326636386433646636363239343731376539303933333931666436650a35353065383430302d653239622d343164342d613731362d343436363535343431303037"
+      },
+      "response": {
+        "http_status": 200,
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"requesting_domain\":\"web-a.example\",\"responding_domain\":\"web-b.example\",\"expires_at\":\"2027-01-14T10:00:00Z\",\"contact_emails\":[\"federation@web-b.example\"],\"status\":\"rejected\",\"code\":\"federation_expired\",\"request_state\":\"expired\",\"decided_at\":\"2027-01-14T10:00:00Z\"}",
+        "headers": {
+          "ONCF-Domain": "web-b.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Timestamp": "2027-01-14T10:00:01Z",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441007",
+          "ONCF-Content-Hash": "bac9935d296a7715201d99257147d437b5bae94965731ec04d8d997bc462fb11",
+          "ONCF-Signature": "22KwqmmgVwhIbfd3-WGWLJiX-qfX8Z7SB9UjFWWp-mugn4zxXMbklupOvrCORvJesH_GPWzZGTNpNT2r3HM8Cg"
+        },
+        "canonical_utf8": "ONCF-RESPONSE-V1\n1.0.0-draft.3\n200\nPOST\n/oncf/v1/federation-requests\nweb-b.example\nweb-a.example\ntest-ed25519-2026\n2027-01-14T10:00:01Z\n550e8400-e29b-41d4-a716-446655441007\nbac9935d296a7715201d99257147d437b5bae94965731ec04d8d997bc462fb11",
+        "canonical_hex": "4f4e43462d524553504f4e53452d56310a312e302e302d64726166742e330a3230300a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d622e6578616d706c650a7765622d612e6578616d706c650a746573742d656432353531392d323032360a323032372d30312d31345431303a30303a30315a0a35353065383430302d653239622d343164342d613731362d3434363635353434313030370a62616339393335643239366137373135323031643939323537313437643433376235626165393439363537333165633034643864393937626334363266623131"
+      }
+    },
+    {
+      "description": "wrong agreement",
+      "request": {
+        "method": "POST",
+        "path": "/oncf/v1/federation-requests",
+        "receiver_domain": "web-b.example",
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"requesting_domain\":\"web-a.example\",\"target_domain\":\"web-b.example\",\"operation\":\"federation.confirm\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440043\",\"request_operation_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"agreement_id\":\"550e8400-e29b-41d4-a716-446655440099\"}",
+        "headers": {
+          "ONCF-Domain": "web-a.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441008",
+          "ONCF-Timestamp": "2026-12-15T11:05:00Z",
+          "ONCF-Nonce": "JiYmJiYmJiYmJiYmJiYmJg",
+          "ONCF-Content-Hash": "be305cbeb918d46d46deff94d2ccf24133d1a5771768892c206a791741e77700",
+          "ONCF-Signature": "kK_PHjmT9hjQpSZrfTmLeYW7MuXuXyvGPa3wK2yloD7oY3TAgFYVUIAtVvRCFexpkGcdtgjsTnNjl8gNhATRDw"
+        },
+        "canonical_utf8": "ONCF-SIGNATURE-V1\n1.0.0-draft.3\nPOST\n/oncf/v1/federation-requests\nweb-a.example\nweb-b.example\ntest-ed25519-2026\n2026-12-15T11:05:00Z\nJiYmJiYmJiYmJiYmJiYmJg\nbe305cbeb918d46d46deff94d2ccf24133d1a5771768892c206a791741e77700\n550e8400-e29b-41d4-a716-446655441008",
+        "canonical_hex": "4f4e43462d5349474e41545552452d56310a312e302e302d64726166742e330a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d612e6578616d706c650a7765622d622e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431313a30353a30305a0a4a69596d4a69596d4a69596d4a69596d4a69596d4a670a626533303563626562393138643436643436646566663934643263636632343133336431613537373137363838393263323036613739313734316537373730300a35353065383430302d653239622d343164342d613731362d343436363535343431303038"
+      },
+      "response": {
+        "http_status": 409,
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"status\":\"rejected\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440043\",\"code\":\"agreement_mismatch\",\"request_operation_id\":\"550e8400-e29b-41d4-a716-446655440040\"}",
+        "headers": {
+          "ONCF-Domain": "web-b.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Timestamp": "2026-12-15T11:05:01Z",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441008",
+          "ONCF-Content-Hash": "db75202a660242920dc5691b6abd42944855fbf56b3e266b2b2c7048abbca49a",
+          "ONCF-Signature": "V1mAtOmmU28og4XSF7vvCgf-XT3v4Dr0obesDcoiO3L8MxZ00bfWYi3TcPOSmnyzfS2NEzape8emLf5atwj-Ag"
+        },
+        "canonical_utf8": "ONCF-RESPONSE-V1\n1.0.0-draft.3\n409\nPOST\n/oncf/v1/federation-requests\nweb-b.example\nweb-a.example\ntest-ed25519-2026\n2026-12-15T11:05:01Z\n550e8400-e29b-41d4-a716-446655441008\ndb75202a660242920dc5691b6abd42944855fbf56b3e266b2b2c7048abbca49a",
+        "canonical_hex": "4f4e43462d524553504f4e53452d56310a312e302e302d64726166742e330a3430390a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d622e6578616d706c650a7765622d612e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431313a30353a30315a0a35353065383430302d653239622d343164342d613731362d3434363635353434313030380a64623735323032613636303234323932306463353639316236616264343239343438353566626635366233653236366232623263373034386162626361343961"
+      }
+    },
+    {
+      "description": "premature confirmation",
+      "request": {
+        "method": "POST",
+        "path": "/oncf/v1/federation-requests",
+        "receiver_domain": "web-b.example",
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"requesting_domain\":\"web-a.example\",\"target_domain\":\"web-b.example\",\"operation\":\"federation.confirm\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440044\",\"request_operation_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"agreement_id\":\"550e8400-e29b-41d4-a716-446655440071\"}",
+        "headers": {
+          "ONCF-Domain": "web-a.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441009",
+          "ONCF-Timestamp": "2026-12-15T11:05:00Z",
+          "ONCF-Nonce": "JycnJycnJycnJycnJycnJw",
+          "ONCF-Content-Hash": "05014fd1931f7f3e455d834fdf80b5e22e05b33eeb9c8723c644e1f8d774966a",
+          "ONCF-Signature": "KkNKSMsnO3ABK0jRgcqbvIYD1Jv1rvnmfk_rBOYZy4Hxm08mv2R7oiYjUhE9XZDxBPTi2fOHd2uoJ2q-_1b-DA"
+        },
+        "canonical_utf8": "ONCF-SIGNATURE-V1\n1.0.0-draft.3\nPOST\n/oncf/v1/federation-requests\nweb-a.example\nweb-b.example\ntest-ed25519-2026\n2026-12-15T11:05:00Z\nJycnJycnJycnJycnJycnJw\n05014fd1931f7f3e455d834fdf80b5e22e05b33eeb9c8723c644e1f8d774966a\n550e8400-e29b-41d4-a716-446655441009",
+        "canonical_hex": "4f4e43462d5349474e41545552452d56310a312e302e302d64726166742e330a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d612e6578616d706c650a7765622d622e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431313a30353a30305a0a4a79636e4a79636e4a79636e4a79636e4a79636e4a770a303530313466643139333166376633653435356438333466646638306235653232653035623333656562396338373233633634346531663864373734393636610a35353065383430302d653239622d343164342d613731362d343436363535343431303039"
+      },
+      "response": {
+        "http_status": 409,
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"status\":\"rejected\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440044\",\"code\":\"federation_not_accepted\",\"request_operation_id\":\"550e8400-e29b-41d4-a716-446655440040\"}",
+        "headers": {
+          "ONCF-Domain": "web-b.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Timestamp": "2026-12-15T11:05:01Z",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441009",
+          "ONCF-Content-Hash": "43fbe9e95d69c2861623f725d360808f8efe49519f2b17c37ed7f9a06fdd81e4",
+          "ONCF-Signature": "qaSp7aB2xTQiH7vTTVzcLCnD8GTd1TTxh9rUvpMBHq33PvHhLvsTx9yLj7KlmZ_3gVhaK-VThILMazpunmNgCA"
+        },
+        "canonical_utf8": "ONCF-RESPONSE-V1\n1.0.0-draft.3\n409\nPOST\n/oncf/v1/federation-requests\nweb-b.example\nweb-a.example\ntest-ed25519-2026\n2026-12-15T11:05:01Z\n550e8400-e29b-41d4-a716-446655441009\n43fbe9e95d69c2861623f725d360808f8efe49519f2b17c37ed7f9a06fdd81e4",
+        "canonical_hex": "4f4e43462d524553504f4e53452d56310a312e302e302d64726166742e330a3430390a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d622e6578616d706c650a7765622d612e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431313a30353a30315a0a35353065383430302d653239622d343164342d613731362d3434363635353434313030390a34336662653965393564363963323836313632336637323564333630383038663865666534393531396632623137633337656437663961303666646438316534"
+      }
+    },
+    {
+      "description": "confirmation after closure",
+      "request": {
+        "method": "POST",
+        "path": "/oncf/v1/federation-requests",
+        "receiver_domain": "web-b.example",
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"requesting_domain\":\"web-a.example\",\"target_domain\":\"web-b.example\",\"operation\":\"federation.confirm\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440045\",\"request_operation_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"agreement_id\":\"550e8400-e29b-41d4-a716-446655440071\"}",
+        "headers": {
+          "ONCF-Domain": "web-a.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441010",
+          "ONCF-Timestamp": "2027-01-14T10:00:00Z",
+          "ONCF-Nonce": "KCgoKCgoKCgoKCgoKCgoKA",
+          "ONCF-Content-Hash": "7a195518f813f09601e94140520b48266b9fc738397327891e1119339d1b9f17",
+          "ONCF-Signature": "E1gWow_rf-bSq_ZW-6b1g-Dq7tsJy5nITyNTkwjTe3WSsYRneJg8lF4Mj0H1rFUcCWmWG3l4c1fE1_K3rKWRCQ"
+        },
+        "canonical_utf8": "ONCF-SIGNATURE-V1\n1.0.0-draft.3\nPOST\n/oncf/v1/federation-requests\nweb-a.example\nweb-b.example\ntest-ed25519-2026\n2027-01-14T10:00:00Z\nKCgoKCgoKCgoKCgoKCgoKA\n7a195518f813f09601e94140520b48266b9fc738397327891e1119339d1b9f17\n550e8400-e29b-41d4-a716-446655441010",
+        "canonical_hex": "4f4e43462d5349474e41545552452d56310a312e302e302d64726166742e330a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d612e6578616d706c650a7765622d622e6578616d706c650a746573742d656432353531392d323032360a323032372d30312d31345431303a30303a30305a0a4b43676f4b43676f4b43676f4b43676f4b43676f4b410a376131393535313866383133663039363031653934313430353230623438323636623966633733383339373332373839316531313139333339643162396631370a35353065383430302d653239622d343164342d613731362d343436363535343431303130"
+      },
+      "response": {
+        "http_status": 409,
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"status\":\"rejected\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440045\",\"code\":\"federation_request_closed\",\"request_operation_id\":\"550e8400-e29b-41d4-a716-446655440040\"}",
+        "headers": {
+          "ONCF-Domain": "web-b.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Timestamp": "2027-01-14T10:00:01Z",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441010",
+          "ONCF-Content-Hash": "c85e09044d83121a0c96a3f254e2d4932b6ab454365b75af7a2ae3954748bc86",
+          "ONCF-Signature": "HBw8Slk77eelvsHmUzdmO7f-kFBNOjNM1g6JLxj--pdSuES9mnd-Sqka5S-PYP4p1fVA-18nB5RFg44xF3hQDg"
+        },
+        "canonical_utf8": "ONCF-RESPONSE-V1\n1.0.0-draft.3\n409\nPOST\n/oncf/v1/federation-requests\nweb-b.example\nweb-a.example\ntest-ed25519-2026\n2027-01-14T10:00:01Z\n550e8400-e29b-41d4-a716-446655441010\nc85e09044d83121a0c96a3f254e2d4932b6ab454365b75af7a2ae3954748bc86",
+        "canonical_hex": "4f4e43462d524553504f4e53452d56310a312e302e302d64726166742e330a3430390a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d622e6578616d706c650a7765622d612e6578616d706c650a746573742d656432353531392d323032360a323032372d30312d31345431303a30303a30315a0a35353065383430302d653239622d343164342d613731362d3434363635353434313031300a63383565303930343464383331323161306339366133663235346532643439333262366162343534333635623735616637613261653339353437343862633836"
+      }
+    },
+    {
+      "description": "historical confirm retry after local revocation",
+      "request": {
+        "method": "POST",
+        "path": "/oncf/v1/federation-requests",
+        "receiver_domain": "web-b.example",
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"requesting_domain\":\"web-a.example\",\"target_domain\":\"web-b.example\",\"operation\":\"federation.confirm\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440041\",\"request_operation_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"agreement_id\":\"550e8400-e29b-41d4-a716-446655440071\"}",
+        "headers": {
+          "ONCF-Domain": "web-a.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441011",
+          "ONCF-Timestamp": "2026-12-15T11:05:00Z",
+          "ONCF-Nonce": "KSkpKSkpKSkpKSkpKSkpKQ",
+          "ONCF-Content-Hash": "53d2218daebab706d93d1a91fb0406c0259d4e42eb563ee189e4c1172a41d109",
+          "ONCF-Signature": "9Y0OX6W6wUeCKNUtCZiwvXsm8LpqlYI7oafiMqNI3GNEP134Cfebnf2PN6sdA10OQPS4QUg_LqZigr46RrZjDw"
+        },
+        "canonical_utf8": "ONCF-SIGNATURE-V1\n1.0.0-draft.3\nPOST\n/oncf/v1/federation-requests\nweb-a.example\nweb-b.example\ntest-ed25519-2026\n2026-12-15T11:05:00Z\nKSkpKSkpKSkpKSkpKSkpKQ\n53d2218daebab706d93d1a91fb0406c0259d4e42eb563ee189e4c1172a41d109\n550e8400-e29b-41d4-a716-446655441011",
+        "canonical_hex": "4f4e43462d5349474e41545552452d56310a312e302e302d64726166742e330a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d612e6578616d706c650a7765622d622e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431313a30353a30305a0a4b536b704b536b704b536b704b536b704b536b704b510a353364323231386461656261623730366439336431613931666230343036633032353964346534326562353633656531383965346331313732613431643130390a35353065383430302d653239622d343164342d613731362d343436363535343431303131"
+      },
+      "response": {
+        "http_status": 200,
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440041\",\"requesting_domain\":\"web-a.example\",\"responding_domain\":\"web-b.example\",\"expires_at\":\"2027-01-14T10:00:00Z\",\"contact_emails\":[\"federation@web-b.example\"],\"request_operation_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"status\":\"processed\",\"code\":\"federation_confirmed\",\"request_state\":\"confirmed\",\"agreement_id\":\"550e8400-e29b-41d4-a716-446655440071\",\"relationship_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"approved_at\":\"2026-12-15T11:00:00Z\",\"decided_at\":\"2026-12-15T11:05:00Z\"}",
+        "headers": {
+          "ONCF-Domain": "web-b.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Timestamp": "2026-12-15T11:05:01Z",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441011",
+          "ONCF-Content-Hash": "08012109c7e55264d19ea9749a66ea1da3230984847f813e23c40cb38db883e8",
+          "ONCF-Signature": "gG7HwcibFkGoAsi96jC3WgBjUM_a9DpKhccp3pFwLOnJmuqVROO1xEKy2jbRqqsRgD-zxO7_9s6rtNdSsO2QBw"
+        },
+        "canonical_utf8": "ONCF-RESPONSE-V1\n1.0.0-draft.3\n200\nPOST\n/oncf/v1/federation-requests\nweb-b.example\nweb-a.example\ntest-ed25519-2026\n2026-12-15T11:05:01Z\n550e8400-e29b-41d4-a716-446655441011\n08012109c7e55264d19ea9749a66ea1da3230984847f813e23c40cb38db883e8",
+        "canonical_hex": "4f4e43462d524553504f4e53452d56310a312e302e302d64726166742e330a3230300a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d622e6578616d706c650a7765622d612e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431313a30353a30315a0a35353065383430302d653239622d343164342d613731362d3434363635353434313031310a30383031323130396337653535323634643139656139373439613636656131646133323330393834383437663831336532336334306362333864623838336538"
+      }
+    },
+    {
+      "description": "administrative rate limit",
+      "request": {
+        "method": "POST",
+        "path": "/oncf/v1/federation-requests",
+        "receiver_domain": "web-b.example",
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"requesting_domain\":\"web-a.example\",\"target_domain\":\"web-b.example\",\"operation\":\"federation.request\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"contact_emails\":[\"federation@web-a.example\"]}",
+        "headers": {
+          "ONCF-Domain": "web-a.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441012",
+          "ONCF-Timestamp": "2026-12-15T11:05:00Z",
+          "ONCF-Nonce": "KioqKioqKioqKioqKioqKg",
+          "ONCF-Content-Hash": "3ca0de2b30e8b768e6bf9b00517c197e3fc22f68d3df66294717e9093391fd6e",
+          "ONCF-Signature": "c2voqYES2ZoTiEBC_Ks2uM_BY1i65YRS2lZCkC8rW2hWefF76Es9PgCIoN7yPGUv_OfTIV-v4DYQMN1naqVGBA"
+        },
+        "canonical_utf8": "ONCF-SIGNATURE-V1\n1.0.0-draft.3\nPOST\n/oncf/v1/federation-requests\nweb-a.example\nweb-b.example\ntest-ed25519-2026\n2026-12-15T11:05:00Z\nKioqKioqKioqKioqKioqKg\n3ca0de2b30e8b768e6bf9b00517c197e3fc22f68d3df66294717e9093391fd6e\n550e8400-e29b-41d4-a716-446655441012",
+        "canonical_hex": "4f4e43462d5349474e41545552452d56310a312e302e302d64726166742e330a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d612e6578616d706c650a7765622d622e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431313a30353a30305a0a4b696f714b696f714b696f714b696f714b696f714b670a336361306465326233306538623736386536626639623030353137633139376533666332326636386433646636363239343731376539303933333931666436650a35353065383430302d653239622d343164342d613731362d343436363535343431303132"
+      },
+      "response": {
+        "http_status": 429,
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"status\":\"rejected\",\"code\":\"rate_limited\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"retry_after\":120}",
+        "headers": {
+          "ONCF-Domain": "web-b.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Timestamp": "2026-12-15T11:05:01Z",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441012",
+          "Retry-After": "120",
+          "ONCF-Content-Hash": "87c20d1f3a17218c103c6f835a02800a2717d9149ede1b9324884277d6c0d67c",
+          "ONCF-Signature": "KwKmyBKxPnui6LQSSXv2mprnDS76VKXD81WCougWn0SLm2RcJRAnjnuoOCE5sco4PgEV2umN8wiagTzlZTUPDQ"
+        },
+        "canonical_utf8": "ONCF-RESPONSE-V1\n1.0.0-draft.3\n429\nPOST\n/oncf/v1/federation-requests\nweb-b.example\nweb-a.example\ntest-ed25519-2026\n2026-12-15T11:05:01Z\n550e8400-e29b-41d4-a716-446655441012\n87c20d1f3a17218c103c6f835a02800a2717d9149ede1b9324884277d6c0d67c",
+        "canonical_hex": "4f4e43462d524553504f4e53452d56310a312e302e302d64726166742e330a3432390a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d622e6578616d706c650a7765622d612e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431313a30353a30315a0a35353065383430302d653239622d343164342d613731362d3434363635353434313031320a38376332306431663361313732313863313033633666383335613032383030613237313764393134396564653162393332343838343237376436633064363763"
+      }
+    },
+    {
+      "description": "new submissions disabled",
+      "request": {
+        "method": "POST",
+        "path": "/oncf/v1/federation-requests",
+        "receiver_domain": "web-b.example",
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"requesting_domain\":\"web-a.example\",\"target_domain\":\"web-b.example\",\"operation\":\"federation.request\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440040\",\"contact_emails\":[\"federation@web-a.example\"]}",
+        "headers": {
+          "ONCF-Domain": "web-a.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441013",
+          "ONCF-Timestamp": "2026-12-15T11:05:00Z",
+          "ONCF-Nonce": "KysrKysrKysrKysrKysrKw",
+          "ONCF-Content-Hash": "3ca0de2b30e8b768e6bf9b00517c197e3fc22f68d3df66294717e9093391fd6e",
+          "ONCF-Signature": "DUFn3NiCUH0y_APtf9SGBkdLxdxNdM0_do-v88hps65BnaALGCYaYgHee8bF6Kr3NwyujJfZiU7bvO5nSz93AQ"
+        },
+        "canonical_utf8": "ONCF-SIGNATURE-V1\n1.0.0-draft.3\nPOST\n/oncf/v1/federation-requests\nweb-a.example\nweb-b.example\ntest-ed25519-2026\n2026-12-15T11:05:00Z\nKysrKysrKysrKysrKysrKw\n3ca0de2b30e8b768e6bf9b00517c197e3fc22f68d3df66294717e9093391fd6e\n550e8400-e29b-41d4-a716-446655441013",
+        "canonical_hex": "4f4e43462d5349474e41545552452d56310a312e302e302d64726166742e330a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d612e6578616d706c650a7765622d622e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431313a30353a30305a0a4b7973724b7973724b7973724b7973724b7973724b770a336361306465326233306538623736386536626639623030353137633139376533666332326636386433646636363239343731376539303933333931666436650a35353065383430302d653239622d343164342d613731362d343436363535343431303133"
+      },
+      "response": {
+        "http_status": 503,
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"status\":\"rejected\",\"code\":\"federation_requests_disabled\",\"operation_id\":\"550e8400-e29b-41d4-a716-446655440040\"}",
+        "headers": {
+          "ONCF-Domain": "web-b.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Timestamp": "2026-12-15T11:05:01Z",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441013",
+          "ONCF-Content-Hash": "09f9fe96ed70ca1c2f3399c25ddf97b43cd83400aee7896c320b37d01f51a66c",
+          "ONCF-Signature": "_LbJFdAxGzuJzJEhDcv06GZ4_rjXi_3JlctS2lBg5NvM39zyftB94Q909KTnaXTdlykcqi-UbiFSfpMRtjbnDA"
+        },
+        "canonical_utf8": "ONCF-RESPONSE-V1\n1.0.0-draft.3\n503\nPOST\n/oncf/v1/federation-requests\nweb-b.example\nweb-a.example\ntest-ed25519-2026\n2026-12-15T11:05:01Z\n550e8400-e29b-41d4-a716-446655441013\n09f9fe96ed70ca1c2f3399c25ddf97b43cd83400aee7896c320b37d01f51a66c",
+        "canonical_hex": "4f4e43462d524553504f4e53452d56310a312e302e302d64726166742e330a3530330a504f53540a2f6f6e63662f76312f66656465726174696f6e2d72657175657374730a7765622d622e6578616d706c650a7765622d612e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431313a30353a30315a0a35353065383430302d653239622d343164342d613731362d3434363635353434313031330a30396639666539366564373063613163326633333939633235646466393762343363643833343030616565373839366333323062333764303166353161363663"
+      }
+    },
+    {
+      "description": "health before authorization",
+      "request": {
+        "method": "POST",
+        "path": "/oncf/v1/health",
+        "receiver_domain": "web-b.example",
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"requesting_domain\":\"web-a.example\"}",
+        "headers": {
+          "ONCF-Domain": "web-a.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441014",
+          "ONCF-Timestamp": "2026-12-15T11:05:00Z",
+          "ONCF-Nonce": "LCwsLCwsLCwsLCwsLCwsLA",
+          "ONCF-Content-Hash": "db0391227c16cc24f29e9b293a8af7af5ea414aa32f5d62364b53df4a837b6b5",
+          "ONCF-Signature": "x9o_tiwiPBA-7AuYIU91rVi7PjJl0SqM3OUhdn_km5ZZW06H_oaZY-oyzbtwmsEX5ozsGKJI2_G5O2ZqPfzZDw"
+        },
+        "canonical_utf8": "ONCF-SIGNATURE-V1\n1.0.0-draft.3\nPOST\n/oncf/v1/health\nweb-a.example\nweb-b.example\ntest-ed25519-2026\n2026-12-15T11:05:00Z\nLCwsLCwsLCwsLCwsLCwsLA\ndb0391227c16cc24f29e9b293a8af7af5ea414aa32f5d62364b53df4a837b6b5\n550e8400-e29b-41d4-a716-446655441014",
+        "canonical_hex": "4f4e43462d5349474e41545552452d56310a312e302e302d64726166742e330a504f53540a2f6f6e63662f76312f6865616c74680a7765622d612e6578616d706c650a7765622d622e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431313a30353a30305a0a4c4377734c4377734c4377734c4377734c4377734c410a646230333931323237633136636332346632396539623239336138616637616635656134313461613332663564363233363462353364663461383337623662350a35353065383430302d653239622d343164342d613731362d343436363535343431303134"
+      },
+      "response": {
+        "http_status": 200,
+        "body_utf8": "{\"protocol_version\":\"1.0.0-draft.3\",\"status\":\"processed\",\"code\":\"success\",\"requesting_domain\":\"web-a.example\",\"responding_domain\":\"web-b.example\",\"authenticated\":true,\"authorized\":false,\"relationship_id\":null,\"agreement_id\":null,\"federation_status\":\"paused\",\"accepting_operations\":false,\"supported_comment_languages\":[\"en\"],\"capabilities\":{\"supports_new_comments\":true,\"supports_deletions\":true,\"supports_edits\":true,\"supports_vote_updates\":false,\"supports_images\":true,\"supports_videos\":true,\"supports_links\":true,\"links_to_original_comment\":false,\"links_to_original_website\":false,\"links_to_original_author_profile\":false}}",
+        "headers": {
+          "ONCF-Domain": "web-b.example",
+          "ONCF-Key-Id": "test-ed25519-2026",
+          "ONCF-Timestamp": "2026-12-15T11:05:01Z",
+          "ONCF-Request-Id": "550e8400-e29b-41d4-a716-446655441014",
+          "ONCF-Content-Hash": "01c41a5d0eaacb8eae84b5e794163f7b9ce02142338740df29cb44b48edbff2c",
+          "ONCF-Signature": "NkZFYxR54wcMQ5Hsv1166kmidFTktbZ4GLtNZrWrfQP25WWypGx700N03mm0boCCDOIswktCLmAiAYmB9qyKBw"
+        },
+        "canonical_utf8": "ONCF-RESPONSE-V1\n1.0.0-draft.3\n200\nPOST\n/oncf/v1/health\nweb-b.example\nweb-a.example\ntest-ed25519-2026\n2026-12-15T11:05:01Z\n550e8400-e29b-41d4-a716-446655441014\n01c41a5d0eaacb8eae84b5e794163f7b9ce02142338740df29cb44b48edbff2c",
+        "canonical_hex": "4f4e43462d524553504f4e53452d56310a312e302e302d64726166742e330a3230300a504f53540a2f6f6e63662f76312f6865616c74680a7765622d622e6578616d706c650a7765622d612e6578616d706c650a746573742d656432353531392d323032360a323032362d31322d31355431313a30353a30315a0a35353065383430302d653239622d343164342d613731362d3434363635353434313031340a30316334316135643065616163623865616538346235653739343136336637623963653032313432333338373430646632396362343462343865646266663263"
+      }
+    }
+  ],
+  "documentation_attribution": {
+    "protocol_author": "Rafael Pastor",
+    "contact_email": "oncfprotocol@proton.me",
+    "copyright": "Copyright (c) 2026 Rafael Pastor",
+    "documentation_license": "CC BY 4.0",
+    "license_file": "LICENSE",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/"
+  }
+}

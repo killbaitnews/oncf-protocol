@@ -132,6 +132,11 @@ certification.
 
 ## Implementations
 
+The [PHP + MySQL news demo](examples/news-mysql/README.md) provides a small
+installable website with anonymous session identities, news links and federated
+comments. Its test-node policy automatically approves valid linking requests,
+an explicit deviation from ONCF's mandatory manual approval requirement.
+
 The [ONCF sandbox](sandbox/README.md) replays signed test exchanges in a
 browser and checks captures from your implementation. It also provides a
 temporary reference peer for live interoperability tests.

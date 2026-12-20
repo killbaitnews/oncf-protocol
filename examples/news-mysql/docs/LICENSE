@@ -1,0 +1,34 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Open News Comment Federation (ONCF)
+Original protocol author: Rafael Pastor
+Contact: oncfprotocol@proton.me
+Copyright (c) 2026 Rafael Pastor
+
+Unless otherwise stated, this repository's documentation, including its
+explanatory JSON fixtures and reference scenarios, is licensed under CC BY 4.0.
+
+You may share and adapt the licensed documentation, including commercially.
+When sharing it, including adaptations, credit Rafael Pastor as the original
+protocol author, retain the supplied notices as required by CC BY 4.0,
+identify modifications, and include the license text or its link.
+Attribution may be provided in a reasonable manner appropriate to the
+medium and context. This notice adds no conditions to CC BY 4.0.
+
+License:
+https://creativecommons.org/licenses/by/4.0/
+Full legal text (governs this summary):
+https://creativecommons.org/licenses/by/4.0/legalcode.en
+
+The contact email identifies the protocol's author; it does not require
+displaying an email address or an ONCF credit on every page of an implementing
+website. This documentation license does not impose a software license on
+an implementation merely because it implements ONCF. Software implementations
+may use free, open-source, proprietary, or commercial licenses. Documentation
+reproduced with software remains subject to its own applicable license.
+
+This documentation license does not automatically license actual federated
+comments, author data, or referenced media. Their rights and permissions
+are separate from the protocol documentation.
+
+The ONCF name and associated marks are not granted as trademarks by this license.
