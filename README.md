@@ -121,6 +121,7 @@ See the [registration instructions](directory/README.md).
 | Website | Domain | ONCF versions | Supported languages | Discovery endpoint |
 | --- | --- | --- | --- | --- |
 | [KillBait News](https://killbait.com) | killbait\.com | 1.0.0-draft.3 | en, es | [Discovery JSON](https://killbait.com/.well-known/oncf.json) |
+| [Renegados](https://renegados.es/) | renegados\.es | 1.0.0-draft.3 | es | [Discovery JSON](https://renegados.es/.well-known/oncf.json) |
 
 <!-- ONCF-DIRECTORY:END -->
 

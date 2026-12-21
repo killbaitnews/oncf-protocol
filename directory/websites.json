@@ -15,6 +15,20 @@
       ],
       "verified_at": "2026-12-18T11:20:32Z",
       "verification_issue": "https://github.com/rafapedroche/oncf-protocol/issues/4"
+    },
+    {
+      "domain": "renegados.es",
+      "name": "Renegados",
+      "url": "https://renegados.es/",
+      "discovery_url": "https://renegados.es/.well-known/oncf.json",
+      "protocol_versions": [
+        "1.0.0-draft.3"
+      ],
+      "supported_languages": [
+        "es"
+      ],
+      "verified_at": "2026-12-21T16:53:09Z",
+      "verification_issue": "https://github.com/rafapedroche/oncf-protocol/issues/8"
     }
   ]
 }
