@@ -40,6 +40,7 @@ final class Outbox
         } elseif (!property_exists($body, 'relationship_id') || !property_exists($body, 'agreement_id') || $body->relationship_id !== null || $body->agreement_id !== null || $body->accepting_operations || $body->federation_status !== 'paused') {
             throw ProtocolError::invalid();
         }
+        $this->rememberHealth($domain, $body);
         return $body;
     }
 
@@ -76,8 +77,7 @@ final class Outbox
         });
         foreach ($domains as $domain) {
             try {
-                $health = $this->health($domain);
-                $this->rememberHealth($domain, $health);
+                $this->health($domain);
             } catch (\Throwable $e) {
                 $this->rememberHealth($domain, null);
             }
@@ -90,6 +90,11 @@ final class Outbox
             $peer = Store::entry($state, 'peers', $domain);
             $peer->last_health_at = $this->clock->now();
             $peer->health_ok = $health !== null && self::matches($peer, $health);
+            // Only verified, explicit withdrawal ends consent; outages and pauses do not.
+            if ($health !== null && !$health->authorized && $this->peers->authorized($peer) && !isset($peer->prepared_until)) {
+                $this->peers->revoke($state, $domain);
+                $peer->remote_revoked_at = $this->clock->timestamp();
+            }
         });
     }
 
@@ -100,12 +105,15 @@ final class Outbox
             return;
         }
         $domain = $item->domain;
+        $revoked = $this->store->transaction(static fn(object $state): bool => Store::section($state, 'peers')->{$domain}->revoked ?? false);
+        if ($revoked && $item->endpoint !== 'federation_requests') {
+            return;
+        }
         $ordinary = !in_array($item->endpoint, ['control', 'federation_requests'], true);
         try {
             $health = null;
             if ($ordinary) {
                 $health = $this->health($domain);
-                $this->rememberHealth($domain, $health);
             }
             $item = $this->store->transaction(function (object $state) use ($key, $domain, $ordinary, $health): ?object {
                 $current = Store::section($state, 'outbox')->{$key} ?? null;

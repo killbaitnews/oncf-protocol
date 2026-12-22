@@ -119,6 +119,15 @@ shows `recovery_required`. The complete API reference is in `docs/PHP-ENGINE.md`
 also included in the ZIP. Its standalone SQLite server commands describe the
 original engine; use `bin/site.php` and this guide's MySQL setup for this site.
 
+When verified remote health explicitly reports `authorized: false` for an
+established relationship, the demo revokes its local agreement and stops
+deliveries, automatic outgoing activation, and periodic health requests to that
+node. Idle outgoing nodes are checked every fifteen minutes; queued deliveries
+check health before sending. Network failures, invalid responses, and temporary
+pauses do not revoke consent. Linking again requires a new agreement. Pending
+comment deliveries retain their stream history and can resume after renewed
+consent; obsolete negotiation and control requests are withdrawn.
+
 ## Limitations
 
 - **Replies:** ONCF requires a parent from the same origin domain. The UI offers

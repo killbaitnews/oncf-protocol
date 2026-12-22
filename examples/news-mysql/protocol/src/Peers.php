@@ -106,6 +106,7 @@ final class Peers
         }
         $peer->authorized = true;
         $peer->revoked = false;
+        unset($peer->remote_revoked_at);
         $peer->relationship_id = $relationship;
         $peer->agreement_id = $agreement;
         $peer->outgoing = $outgoing;
@@ -123,6 +124,11 @@ final class Peers
         $peer->revoked = true;
         unset($peer->prepared_until);
         Store::entry($state, 'rules', $domain)->valid = false;
+        foreach (Store::section($state, 'outbox') as $item) {
+            if ($item->domain === $domain && in_array($item->endpoint, ['control', 'federation_requests'], true) && in_array($item->state, ['queued', 'pending', 'recovery_required'], true)) {
+                $item->state = 'withdrawn';
+            }
+        }
         foreach (Store::section($state, 'negotiations') as $record) {
             if ($record->requesting_domain === $domain && Negotiations::open($record)) {
                 $this->closeProvisional($record);

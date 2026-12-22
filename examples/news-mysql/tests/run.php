@@ -136,6 +136,57 @@ try {
 // Unsigned requests cannot use automatic approval to acquire authorization.
 $bad = $b->handle(new HttpRequest('POST', '/oncf/v1/federation-requests', ['Content-Type' => 'application/json'], '{}'));
 ok($bad->status >= 400, 'Unsigned negotiation rejected');
+
+// Pauses and unavailable health must not be mistaken for withdrawal of consent.
+$wb->admin('peers/a.example/acceptance', (object) ['accepting' => false]);
+$a->outbox->health('b.example');
+eq(true, section($a, 'peers')->{'b.example'}->authorized, 'A remote pause preserves consent');
+$wb->admin('peers/a.example/acceptance', (object) ['accepting' => true]);
+$network->intercept = static function (string $domain, HttpRequest $request, $response) {
+    if ($domain === 'b.example' && $request->target === '/oncf/v1/health') {
+        throw new RuntimeException('Simulated outage');
+    }
+    return $response;
+};
+$clock->time += 901;
+$wa->tick();
+eq(true, section($a, 'peers')->{'b.example'}->authorized, 'An outage preserves consent');
+$network->intercept = null;
+
+// A queued delivery learns revocation from verified health, then stops all polling.
+$sa->submit($alice, ['action' => 'comment', 'news' => $news, 'content' => 'Queued before remote revocation'], '198.51.100.1');
+$wb->admin('peers/a.example/revoke');
+$wa->tick();
+$revoked = section($a, 'peers')->{'b.example'};
+eq(false, $revoked->authorized, 'Remote revocation removes local authorization');
+eq(false, $revoked->outgoing, 'Remote revocation disables outgoing traffic');
+ok(isset($revoked->remote_revoked_at), 'Remote revocation is recorded');
+$calls = count($network->calls);
+for ($i = 0; $i < 3; $i++) {
+    $clock->time += 86400;
+    $wa->tick();
+}
+eq($calls, count($network->calls), 'Queued deliveries and the worker stop contacting the revoked node');
+
+// Idle established peers also learn revocation from the periodic health check.
+$a->store->transaction(static function (object $state): void { $state->outbox = new stdClass(); });
+\Oncf\Tests\authorize($a, 'b.example');
+$clock->time += 901;
+$wa->tick();
+eq(false, section($a, 'peers')->{'b.example'}->authorized, 'Periodic health detects remote revocation');
+$calls = count($network->calls);
+$clock->time += 86400;
+$wa->tick();
+eq($calls, count($network->calls), 'Periodic health stops after remote revocation');
+
+$wa->admin('requests/b.example/start');
+for ($i = 0; $i < 6; $i++) {
+    $wa->tick();
+    $wb->tick();
+    $clock->time += 61;
+}
+eq(true, section($a, 'peers')->{'b.example'}->outgoing, 'An explicit new agreement can restore federation');
+ok(!isset(section($a, 'peers')->{'b.example'}->remote_revoked_at), 'Renewal clears the remote revocation marker');
 if ($connections !== []) {
     $pdo = $connections['a.example'];
     $again = new Store('', new PDO(str_replace('{node}', 'a', $mysql), getenv('DEMO_TEST_MYSQL_USER') ?: 'root', getenv('DEMO_TEST_MYSQL_PASSWORD') ?: ''));
