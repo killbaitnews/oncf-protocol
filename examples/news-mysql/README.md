@@ -127,6 +127,8 @@ check health before sending. Network failures, invalid responses, and temporary
 pauses do not revoke consent. Linking again requires a new agreement. Pending
 comment deliveries retain their stream history and can resume after renewed
 consent; obsolete negotiation and control requests are withdrawn.
+Health responses for a previous relationship are ignored if a new agreement
+was established while the request was in flight.
 
 ## Limitations
 

@@ -21,6 +21,7 @@ final class Outbox
 
     public function health(string $domain): object
     {
+        $expected = $this->store->transaction(static fn(object $state): object => Json::copy(Store::section($state, 'peers')->{$domain} ?? new \stdClass()));
         $out = $this->client->send($domain, 'health', Json::object(['protocol_version' => Config::VERSION, 'requesting_domain' => $this->config->domain]));
         $body = $out->body;
         if ($out->http !== 200 || ($body->authenticated ?? false) !== true || ($body->requesting_domain ?? '') !== $this->config->domain || ($body->responding_domain ?? '') !== $domain || !is_bool($body->authorized ?? null) || !is_bool($body->accepting_operations ?? null) || !in_array($body->federation_status ?? '', ['active', 'paused'], true)) {
@@ -40,7 +41,7 @@ final class Outbox
         } elseif (!property_exists($body, 'relationship_id') || !property_exists($body, 'agreement_id') || $body->relationship_id !== null || $body->agreement_id !== null || $body->accepting_operations || $body->federation_status !== 'paused') {
             throw ProtocolError::invalid();
         }
-        $this->rememberHealth($domain, $body);
+        $this->rememberHealth($domain, $body, $expected);
         return $body;
     }
 
@@ -84,10 +85,16 @@ final class Outbox
         }
     }
 
-    private function rememberHealth(string $domain, ?object $health): void
+    private function rememberHealth(string $domain, ?object $health, ?object $expected = null): void
     {
-        $this->store->transaction(function (object $state) use ($domain, $health): void {
+        $this->store->transaction(function (object $state) use ($domain, $health, $expected): void {
             $peer = Store::entry($state, 'peers', $domain);
+            // A response for the previous relationship cannot change newly negotiated consent.
+            if ($expected !== null && (($peer->relationship_id ?? null) !== ($expected->relationship_id ?? null)
+                || ($peer->agreement_id ?? null) !== ($expected->agreement_id ?? null)
+                || ($peer->revoked ?? false) !== ($expected->revoked ?? false))) {
+                return;
+            }
             $peer->last_health_at = $this->clock->now();
             $peer->health_ok = $health !== null && self::matches($peer, $health);
             // Only verified, explicit withdrawal ends consent; outages and pauses do not.

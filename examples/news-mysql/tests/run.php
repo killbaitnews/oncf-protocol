@@ -187,6 +187,23 @@ for ($i = 0; $i < 6; $i++) {
 }
 eq(true, section($a, 'peers')->{'b.example'}->outgoing, 'An explicit new agreement can restore federation');
 ok(!isset(section($a, 'peers')->{'b.example'}->remote_revoked_at), 'Renewal clears the remote revocation marker');
+
+// An old in-flight health result must not revoke a newly negotiated relationship.
+$wb->admin('peers/a.example/revoke');
+$newAgreement = \Oncf\Validation::newUuid();
+$newRelationship = \Oncf\Validation::newUuid();
+$network->intercept = static function (string $domain, HttpRequest $request, $response) use ($a, $b, $network, $newAgreement, $newRelationship) {
+    if ($domain === 'b.example' && $request->target === '/oncf/v1/health') {
+        $network->intercept = null;
+        $a->store->transaction(static fn(object $state) => $a->peers->revoke($state, 'b.example'));
+        \Oncf\Tests\authorize($a, 'b.example', $newAgreement, $newRelationship);
+        \Oncf\Tests\authorize($b, 'a.example', $newAgreement, $newRelationship);
+    }
+    return $response;
+};
+$a->outbox->health('b.example');
+eq(true, section($a, 'peers')->{'b.example'}->authorized, 'Stale health cannot revoke renewed consent');
+eq($newRelationship, section($a, 'peers')->{'b.example'}->relationship_id, 'Renewal identity is preserved');
 if ($connections !== []) {
     $pdo = $connections['a.example'];
     $again = new Store('', new PDO(str_replace('{node}', 'a', $mysql), getenv('DEMO_TEST_MYSQL_USER') ?: 'root', getenv('DEMO_TEST_MYSQL_PASSWORD') ?: ''));
