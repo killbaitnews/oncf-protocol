@@ -24,6 +24,11 @@ considerations. - Examples where useful.
 
 ## 3. Public discussion and decision
 
+Draft proposals prepared for review:
+
+- [Optional author avatar URL](proposals/OEP-author-avatar-url.md)
+  (`OEP-author-avatar-url`, provisional identifier; status: `draft`).
+
 Proposals are discussed publicly. Acceptance means that a proposal is
 approved for consideration in a future protocol release; it does not
 change the current published specification by itself.
