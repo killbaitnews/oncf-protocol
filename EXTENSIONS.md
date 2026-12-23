@@ -43,6 +43,13 @@ considerations.
 Registry inclusion is informational and does not imply endorsement or
 security certification.
 
+### Documented implementation extensions
+
+- [KillBait author avatar](extensions/killbait-author-avatar.md): existing
+  optional `comment.x_ext.author_avatar_url` metadata. This is informational
+  documentation, not adoption of a standard field. See also the
+  [draft OEP](proposals/OEP-author-avatar-url.md) for a future standard field.
+
 ## 5. Proposing an extension
 
 Authors should publish an extension specification and submit it for
