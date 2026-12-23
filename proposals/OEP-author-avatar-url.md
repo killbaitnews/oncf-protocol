@@ -1,7 +1,7 @@
 # OEP: Optional author avatar URL
 
 **Identifier:** `OEP-author-avatar-url` (provisional; number assigned during review)  
-**Status:** `draft`  
+**Status:** `accepted`  
 **Discussion:** [#11](https://github.com/rafapedroche/oncf-protocol/discussions/11)  
 **Baseline:** ONCF `1.0.0-draft.3`  
 **Target:** A future explicitly identified draft, subject to acceptance  
