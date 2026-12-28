@@ -27,7 +27,7 @@ considerations. - Examples where useful.
 Draft proposals prepared for review:
 
 - [Optional author avatar URL](proposals/OEP-author-avatar-url.md)
-  (`OEP-author-avatar-url`, provisional identifier; status: `draft`).
+  (`OEP-author-avatar-url`, provisional identifier; status: `accepted`).
 - [Optional cross-origin replies](proposals/OEP-cross-origin-replies.md)
   (`OEP-cross-origin-replies`, provisional identifier; status: `proposed`;
   [reference cases](proposals/OEP-cross-origin-replies.vectors.json)).
