@@ -1,0 +1,154 @@
+{
+  "proposal": "OEP-cross-origin-replies",
+  "baseline_protocol_version": "1.0.0-draft.3",
+  "description": "Ordered reference cases for the receiver side of optional cross-origin replies, interpreted against the proposal and Sections 6, 7.4, 7.5, 7.7, 10 and 18. Not signed exchanges, not a live-server implementation and not an interoperability proof. Domains and IDs are fictional.",
+  "receiver": "origin.example",
+  "sender": "reader.example",
+  "defaults": {
+    "capability_agreed": true,
+    "parent": "known and displayable",
+    "parent_id": "p-1@origin.example",
+    "parent_news_url": "https://news.example/article/1",
+    "reply_id": "r-1@reader.example",
+    "reply_in_reply_to": "p-1@origin.example",
+    "reply_news_url": "https://news.example/article/1",
+    "reply_sequence": 1
+  },
+  "cases": [
+    {
+      "name": "reply to a comment of the receiver is accepted and displayed",
+      "given": {},
+      "event": "create",
+      "http": 200,
+      "status": "accepted",
+      "code": "success",
+      "stored": true,
+      "displayed": "under p-1@origin.example, attributed to reader.example",
+      "sequence_consumed": true
+    },
+    {
+      "name": "capability not agreed is a final rejection that consumes no sequence",
+      "given": { "capability_agreed": false },
+      "event": "create",
+      "http": 400,
+      "status": "rejected",
+      "code": "unsupported_capability",
+      "stored": false,
+      "sequence_consumed": false
+    },
+    {
+      "name": "news_url different from the parent's is a final rejection",
+      "given": { "reply_news_url": "https://news.example/article/2" },
+      "event": "create",
+      "http": 400,
+      "status": "rejected",
+      "code": "invalid_request",
+      "stored": false,
+      "sequence_consumed": false
+    },
+    {
+      "name": "parent the receiver never had is ignored",
+      "given": { "parent": "no such comment", "reply_in_reply_to": "p-404@origin.example" },
+      "event": "create",
+      "http": 200,
+      "status": "ignored",
+      "code": "reply_target_unknown",
+      "stored": false,
+      "sequence_consumed": true
+    },
+    {
+      "name": "parent of a third domain is a final rejection, as in draft.3",
+      "given": { "reply_in_reply_to": "p-9@third.example" },
+      "event": "create",
+      "http": 400,
+      "status": "rejected",
+      "code": "invalid_request",
+      "stored": false,
+      "sequence_consumed": false,
+      "note": "Neither the sender's nor the receiver's origin: the same-origin restriction of Section 6 still applies and this proposal does not change it."
+    },
+    {
+      "name": "parent known to be deleted, news_url still held and equal: reply accepted with a placeholder",
+      "given": { "parent": "deleted, the receiver still holds its news_url" },
+      "event": "create",
+      "http": 200,
+      "status": "accepted",
+      "code": "success",
+      "stored": true,
+      "displayed": "under a placeholder \"Original comment deleted\", without the parent's content or author",
+      "sequence_consumed": true
+    },
+    {
+      "name": "parent known to be deleted, news_url still held and different: final rejection",
+      "given": { "parent": "deleted, the receiver still holds its news_url", "reply_news_url": "https://news.example/article/2" },
+      "event": "create",
+      "http": 400,
+      "status": "rejected",
+      "code": "invalid_request",
+      "stored": false,
+      "sequence_consumed": false
+    },
+    {
+      "name": "reply to a reply: the parent is a reply of the receiver",
+      "given": { "parent_id": "q-1@origin.example", "reply_in_reply_to": "q-1@origin.example", "parent": "a reply written on origin.example to a comment of reader.example" },
+      "event": "create",
+      "http": 200,
+      "status": "accepted",
+      "code": "success",
+      "stored": true,
+      "displayed": "under q-1@origin.example"
+    },
+    {
+      "name": "blocked author is consumed without being stored",
+      "given": { "author": "blocked by (reader.example, author_id)" },
+      "event": "create",
+      "http": 200,
+      "status": "accepted",
+      "code": "success",
+      "stored": false,
+      "sequence_consumed": true,
+      "note": "No disposition is revealed (Section 10)."
+    },
+    {
+      "name": "delete when the create never arrived leaves a tombstone",
+      "given": {},
+      "events": ["delete (sequence 2)", "create (sequence 1, delayed)"],
+      "http": [200, 200],
+      "status": ["accepted", "ignored"],
+      "code": ["success", "comment_deleted"],
+      "stored": false,
+      "note": "Section 7.4: a delete applies even if the create has not arrived, and no operation may resurrect the comment."
+    },
+    {
+      "name": "delete is processed after the capability is withdrawn",
+      "given": { "capability_agreed": false, "stored_reply": "r-1@reader.example" },
+      "event": "delete",
+      "http": 200,
+      "status": "accepted",
+      "code": "success",
+      "stored": false,
+      "note": "Unsupported optional capabilities do not prevent deletion (Section 7.4)."
+    },
+    {
+      "name": "update of a stored reply after the capability is withdrawn is rejected",
+      "given": { "capability_agreed": false, "stored_reply": "r-1@reader.example" },
+      "event": "update",
+      "http": 400,
+      "status": "rejected",
+      "code": "unsupported_capability",
+      "stored": true,
+      "sequence_consumed": false,
+      "note": "The stored reply stays unchanged."
+    },
+    {
+      "name": "a draft.3 receiver without the capability answers invalid_request",
+      "given": { "receiver_version": "1.0.0-draft.3" },
+      "event": "create",
+      "http": 400,
+      "status": "rejected",
+      "code": "invalid_request",
+      "note": "Section 6 of draft.3 forbids the reply. Senders treat unsupported_capability and invalid_request as permanent."
+    }
+  ],
+  "documentation_attribution": "Prepared as an ONCF Enhancement Proposal. CC BY 4.0; original protocol author: Rafael Pastor."
+}

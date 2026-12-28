@@ -28,6 +28,9 @@ Draft proposals prepared for review:
 
 - [Optional author avatar URL](proposals/OEP-author-avatar-url.md)
   (`OEP-author-avatar-url`, provisional identifier; status: `draft`).
+- [Optional cross-origin replies](proposals/OEP-cross-origin-replies.md)
+  (`OEP-cross-origin-replies`, provisional identifier; status: `proposed`;
+  [reference cases](proposals/OEP-cross-origin-replies.vectors.json)).
 
 Proposals are discussed publicly. Acceptance means that a proposal is
 approved for consideration in a future protocol release; it does not
