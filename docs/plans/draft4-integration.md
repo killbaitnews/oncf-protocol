@@ -12,7 +12,7 @@ Features that are not ready may be deferred to a later draft.
 
 ## Integration checklist
 
-- [ ] Preserve a recoverable draft.3 baseline before changing protocol behaviour.
+- [x] Preserve a recoverable draft.3 baseline before changing protocol behaviour.
 - [ ] Integrate author-avatar specification changes.
 - [ ] Resolve the minimal-deletion-tombstone question.
 - [ ] Record the cross-origin-replies acceptance decision.
