@@ -143,7 +143,8 @@ an individual comment.
 When supplied on creation, it MUST be a non-empty HTTPS URL with a
 valid host, without embedded credentials, and with a maximum length
 of 2,048 characters. Senders MUST NOT supply null or embed binary
-image data.
+image data. An omitted field on creation means that no avatar URL was supplied
+for this comment.
 
 The avatar is independent of image attachments and author profile
 links. It does not contribute to the image attachment limit and
@@ -288,7 +289,9 @@ capability requirements, or other protocol validation rules.
 The resource-fetching safeguards in this section MUST also apply
 to avatars, including HTTPS validation, SSRF protection, redirect
 validation, and resolved IP address checks. Proxies and caches MUST
-apply equivalent safeguards.
+apply equivalent safeguards. Fetchers MUST NOT automatically access private, loopback,
+link-local, or otherwise non-public IP addresses when
+retrieving author avatars.
 
 Receivers MUST NOT rely solely on a filename extension to
 determine the image type.
@@ -469,6 +472,9 @@ Removal does not guarantee deletion from external hosts or reader
 caches. Retaining an avatar URL does not guarantee that the image
 at that URL remains unchanged.
 
+This protocol defines neither avatar image versioning nor cache
+freshness.
+
 Comment deletion remains governed by Section 7.4.
 
 
@@ -502,7 +508,10 @@ MUST apply these checks atomically in the following order per comment:
    current state without restarting its timer, except for re-supply after expiry.
 3. If a permanent deletion tombstone exists, finalize a new operation as
    200 ignored/comment_deleted. No operation may resurrect the comment.
-4. Validate the rest of the envelope, field types, static limits, and capabilities, applying the field-specific avatar tolerance rule in Section 5.1. A final rejection here does not reserve or consume a sequence. If incoming acceptance is paused, new create, update, and
+4. Validate the rest of the envelope, field types, static limits, and
+   capabilities, applying the field-specific avatar tolerance rule in
+   Section 5.1. A final rejection here does not reserve or consume a
+   sequence. If incoming acceptance is paused, new create, update, and
    skip operations receive retryable 503 federation_paused without admission.
 5. If another admitted operation owns the sequence, reject with
    409 rejected/sequence_conflict. Retain admitted ownership permanently,
@@ -1632,7 +1641,7 @@ Support for content edits does not imply support for the standard
 avatar field.
 
 For versions supporting the standard avatar field, senders SHOULD
-prefer it over the legacy `comment.x_ext.author_avatar_url`
+use it and omit the legacy `comment.x_ext.author_avatar_url`
 extension member.
 
 Receivers supporting both representations MUST prioritize the

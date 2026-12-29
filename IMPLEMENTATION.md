@@ -168,8 +168,8 @@ using the documented [KillBait avatar extension](extensions/killbait-author-avat
 where its semantics are agreed by both peers. Otherwise, avatar
 metadata should be omitted.
 
-Do not assume that the legacy extension supports avatar-only
-updates or explicit removal.
+Implementations MUST NOT assume that the legacy extension supports
+avatar-only updates or explicit removal.
 
 When negotiating a version that defines the standard avatar
 field, prefer `comment.author_avatar_url` and omit the legacy
