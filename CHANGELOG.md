@@ -9,6 +9,29 @@ All notable changes to ONCF are documented here.
 Entries for earlier drafts describe their historical behavior and do not
 override the current SPECIFICATION.md.
 
+
+## [1.0.0-draft.4] - Unreleased
+
+### Added
+
+- Optional standard `comment.author_avatar_url` for per-comment
+  author avatar presentation.
+- Avatar-only content updates and explicit removal, subject to
+  existing edit capabilities and operation requirements.
+- Field-specific tolerance for unusable avatar metadata.
+- Avatar fetching safeguards, privacy guidance, and cache
+  association cleanup requirements.
+- Standard and legacy avatar precedence and migration rules.
+- Author avatar examples and implementation guidance.
+
+### Compatibility
+
+- The standard author avatar field requires a negotiated protocol
+  version defining its semantics and MUST NOT be sent under draft.3.
+- No additional avatar capability is introduced.
+- Historical draft.3 documentation and fixtures remain unchanged.
+
+
 ## [1.0.0-draft.3] - 2026-12-15
 
 ### Status

@@ -131,7 +131,31 @@ Updates carry a partial object governed by Section 7.3.
   `videos`                array                   Video metadata and URLs
 
   `links`                 array                   Explicit link metadata
+
+  `author_avatar_url`     string                  Author avatar URL
+
   -----------------------------------------------------------------------
+
+
+`author_avatar_url` is OPTIONAL presentation metadata associated with
+an individual comment.
+
+When supplied on creation, it MUST be a non-empty HTTPS URL with a
+valid host, without embedded credentials, and with a maximum length
+of 2,048 characters. Senders MUST NOT supply null or embed binary
+image data.
+
+The avatar is independent of image attachments and author profile
+links. It does not contribute to the image attachment limit and
+requires neither `supports_images` nor `links_to_*` permissions.
+
+No separate avatar capability is defined. Receivers MAY ignore the
+avatar, suppress its display, or use a local default. An avatar
+does not establish author identity or authorize profile linking.
+
+Avatar validation and fetching are governed by Section 5.1.
+Updates and removal are governed by Section 7.3.
+
 
 ### 4.3 Comment ID
 
@@ -198,8 +222,9 @@ mandatory and immutable.
 have changed since publication, and in every content update. It MUST use
 the same UTC format as `published_at`, be no earlier than `published_at`,
 and never decrease relative to the stored value. It records changes to
-`content`, `language`, `comment_url`, `images`, `videos`, or `links`,
-not vote-only changes.
+`content`, `language`, `comment_url`, `images`, `videos`, `links`, or
+`author_avatar_url`, not vote-only changes.
+
 
 Receivers MUST preserve origin timestamps and MUST NOT replace them with
 receipt time. Comment-operation ordering is determined by `sequence`, never
@@ -246,6 +271,45 @@ Origin platforms SHOULD endeavor to keep referenced resources available
 while the comment remains published, but do not guarantee permanent
 availability. Receivers MAY keep local copies only where authorized and
 consistent with applicable rights.
+
+#### Author avatar validation and fetching
+
+Senders MUST provide conforming `author_avatar_url` values.
+Receivers MUST treat unusable avatar metadata as absent on creation
+and preserve the existing avatar on update. This includes invalid
+types, malformed or unsafe URLs, excessive URL length, and null
+values on creation.
+
+An otherwise valid operation MUST NOT be rejected solely because
+its avatar value is unusable. This exception does not override
+JSON validation, request-size limits, operation field restrictions,
+capability requirements, or other protocol validation rules.
+
+The resource-fetching safeguards in this section MUST also apply
+to avatars, including HTTPS validation, SSRF protection, redirect
+validation, and resolved IP address checks. Proxies and caches MUST
+apply equivalent safeguards.
+
+Receivers MUST NOT rely solely on a filename extension to
+determine the image type.
+
+Receivers SHOULD verify the returned image MIME type and impose
+limits on download size, fetching duration, and decoded image
+dimensions.
+
+An unsuccessful or unsafe avatar fetch MUST NOT cause rejection
+or deletion of the comment. Receivers MAY omit the avatar or
+display a local default.
+
+Receivers MAY disable remote avatar loading or serve authorized
+cached or proxied images to protect reader privacy. Direct remote
+loading may expose reader IP addresses and request metadata.
+A no-referrer policy alone does not prevent IP address disclosure.
+
+Avatar URLs SHOULD NOT contain secrets or unnecessary personal
+identifiers. Image storage and copying remain subject to applicable
+rights and authorization.
+
 
 ### 5.2 Images
 
@@ -346,16 +410,22 @@ sequence. Already admitted pending operations retain their capability
 decision and MUST be processed after a gap closes.
 
 The partial `comment` MUST include `id`. A content update may include only
-`content`, `language`, `comment_url`, `images`, `videos`, `links`, and
-`updated_at` in addition to `id`. It MUST include `updated_at` and at least
+`content`, `language`, `comment_url`, `images`, `videos`, `links`,
+`author_avatar_url`, and `updated_at` in addition to `id`.
+It MUST include `updated_at` and at least
 one other mutable field. A vote update may include only `id`, `upvotes`,
 and `downvotes` and MUST include at least one vote count. Other standard
 fields MUST be rejected even when equal to their stored values.
 
 Omitted fields are preserved. Arrays replace the previous array; an empty
 array removes all entries. `comment_url: null` removes that optional field.
-Null is otherwise forbidden for standard comment fields, including votes.
-Create objects MUST NOT contain null standard fields. Fields not listed
+In a content update, `author_avatar_url: null` removes the supplied
+avatar metadata. Null is otherwise forbidden for standard comment
+fields, including votes.
+
+Create objects MUST NOT contain null standard fields.
+Receivers MUST apply the field-specific tolerance rule in
+Section 5.1 when `author_avatar_url` is null on creation. Fields not listed
 as mutable, including `in_reply_to`, are immutable. Extension fields follow
 EXTENSIONS.md.
 
@@ -364,6 +434,43 @@ the update reaches the head of the sequence. A final state-dependent
 rejection consumes its sequence so later operations can proceed. If the
 create was consumed but ignored, updates are silently ignored under
 Section 10 rather than creating a comment.
+
+#### Author avatar updates
+
+An avatar-only update is a content update and requires
+`supports_edits: true`. It MUST include `id`, `updated_at`, and
+`author_avatar_url`. No change to the comment text is required.
+
+Omitting `author_avatar_url` preserves the previously supplied
+avatar. A conforming URL replaces it. An explicit null removes it.
+An unusable value is handled according to Section 5.1.
+
+The avatar field counts as a mutable field for content updates,
+including when its value is null. It MUST NOT appear in vote
+updates, delete operations, or skip operations.
+
+Avatar changes apply exclusively to the identified comment.
+Receivers MUST NOT propagate them to other comments sharing
+the same `author_id`.
+
+Origins are not required to update historical comments when an
+author changes their profile avatar. Where edits are supported,
+origins MAY update individual comments through separate operations.
+
+When edits are unsupported, no avatar-only change or removal
+operation is available. Receivers retain their local presentation
+and suppression controls.
+
+Removal MUST discontinue use of the previously supplied URL and
+detach the cached avatar association for that comment. Shared
+cached resources MAY remain while needed by other comments.
+
+Removal does not guarantee deletion from external hosts or reader
+caches. Retaining an avatar URL does not guarantee that the image
+at that URL remains unchanged.
+
+Comment deletion remains governed by Section 7.4.
+
 
 ### 7.4 Delete
 
@@ -395,9 +502,7 @@ MUST apply these checks atomically in the following order per comment:
    current state without restarting its timer, except for re-supply after expiry.
 3. If a permanent deletion tombstone exists, finalize a new operation as
    200 ignored/comment_deleted. No operation may resurrect the comment.
-4. Validate the rest of the envelope, field types, static limits, and
-   capabilities. A final rejection here does not reserve or consume a
-   sequence. If incoming acceptance is paused, new create, update, and
+4. Validate the rest of the envelope, field types, static limits, and capabilities, applying the field-specific avatar tolerance rule in Section 5.1. A final rejection here does not reserve or consume a sequence. If incoming acceptance is paused, new create, update, and
    skip operations receive retryable 503 federation_paused without admission.
 5. If another admitted operation owns the sequence, reject with
    409 rejected/sequence_conflict. Retain admitted ownership permanently,
@@ -1516,6 +1621,31 @@ own namespace or prefix, MUST NOT change the semantics of standard
 fields, and MUST be safely ignorable by implementations that do not
 support it. Lack of support for an extension does not violate core
 conformance.
+
+### 23.1 Author avatar extension compatibility
+
+The standard `comment.author_avatar_url` field is available only
+under protocol versions that define it. Senders MUST NOT include
+this field in operations negotiated under `1.0.0-draft.3`.
+
+Support for content edits does not imply support for the standard
+avatar field.
+
+For versions supporting the standard avatar field, senders SHOULD
+prefer it over the legacy `comment.x_ext.author_avatar_url`
+extension member.
+
+Receivers supporting both representations MUST prioritize the
+standard member whenever it is present, even if its value is
+unusable or explicitly null. They MUST NOT use the legacy value
+as a fallback in the same operation.
+
+Explicit removal of the standard avatar MUST also clear any
+legacy avatar fallback associated with that comment. Subsequent
+updates omitting both members MUST NOT restore the removed avatar.
+
+Omission of the standard member does not itself request removal.
+
 
 ## 24. Governance and conformance
 

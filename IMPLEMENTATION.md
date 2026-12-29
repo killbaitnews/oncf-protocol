@@ -157,6 +157,42 @@ links, and votes remain unchanged.
 }
 ```
 
+### 5.1 Author avatars and migration
+
+Implementations should treat author avatars as optional
+presentation metadata belonging to individual comments rather
+than as a synchronized author profile.
+
+When negotiating `1.0.0-draft.3`, implementations may continue
+using the documented [KillBait avatar extension](extensions/killbait-author-avatar.md)
+where its semantics are agreed by both peers. Otherwise, avatar
+metadata should be omitted.
+
+Do not assume that the legacy extension supports avatar-only
+updates or explicit removal.
+
+When negotiating a version that defines the standard avatar
+field, prefer `comment.author_avatar_url` and omit the legacy
+avatar member. Apply the precedence and removal rules in
+Section 23.1 of SPECIFICATION.md.
+
+Keep avatar metadata separate from local user accounts, author
+identity, profile links, and image attachments.
+
+A receiver may retain the supplied URL without fetching the
+image. Local defaults, privacy-preserving proxies, and authorized
+caching are possible presentation strategies, subject to the
+security requirements in Section 5.1 of SPECIFICATION.md.
+
+Migration does not rewrite queued or previously transmitted
+operations. Existing operation identifiers, sequence numbers,
+and fingerprints remain subject to the negotiated version's
+rules.
+
+There is no requirement to backfill avatars or update all
+historical comments by the same author.
+
+
 ## 6. Recovery and deletion
 
 Suppose sequence 2 was consumed, sequence 3 was transmitted but cannot
