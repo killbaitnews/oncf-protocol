@@ -3,12 +3,19 @@
 **Protocol author:** Rafael Pastor\
 **Contact:** [oncfprotocol@proton.me](mailto:oncfprotocol@proton.me)
 
-**Version:** 1.0.0-draft.3\
-**Status:** Draft\
+**Version:** 1.0.0-draft.4\
+**Status:** Integration draft — not published\
 **Last updated:** 2026-12-15\
 **Documentation license:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (see [LICENSE](LICENSE))
 
 ## 1. Conventions and terminology
+
+> This document is being prepared for ONCF 1.0.0-draft.4.
+> It is not a published protocol version and does not change draft.3.
+> The draft.3 baseline is preserved under the
+> [1.0.0-draft.3 tag](https://github.com/rafapedroche/oncf-protocol/tree/1.0.0-draft.3).
+> Repository-wide version metadata, negotiation, implementation support,
+> and conformance testing remain subject to the integration work in #17.
 
 The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL
 NOT**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **NOT RECOMMENDED**,
