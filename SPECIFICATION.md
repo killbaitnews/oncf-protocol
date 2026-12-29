@@ -5,7 +5,7 @@
 
 **Version:** 1.0.0-draft.4\
 **Status:** Integration draft — not published\
-**Last updated:** 2026-12-15\
+**Last updated:** 2026-12-29\
 **Documentation license:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (see [LICENSE](LICENSE))
 
 ## 1. Conventions and terminology
